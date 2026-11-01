@@ -5,7 +5,7 @@ on:
     branches: [main]
   workflow_dispatch: # GitHub 화면에서 수동으로 다시 배포할 수 있게
 
-concurrency: # 배포가 겹치지 않게 (나중 것만 실행)
+concurrency: # 배포가 겹치지 않게
   group: deploy-nas
   cancel-in-progress: false
 
@@ -21,7 +21,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22' # Node 18은 지원 종료
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -41,9 +41,11 @@ jobs:
           source: "build/*"
           target: ${{ secrets.TARGET_DIRECTORY }}/.deploy_staging
           strip_components: 1
-          rm: true # 이전 임시 파일 정리 후 업로드
+          rm: true
 
-      # 2) 백업 → 교체 → 오래된 백업 정리 (실패하면 즉시 중단)
+      # 2) 백업 → 교체 → 정리
+      #    Synology가 폴더마다 만드는 @eaDir(썸네일/색인용)은 배포 계정이 지울 수 없으므로
+      #    백업에서는 제외하고, 정리 단계에서는 지우지 못해도 실패로 처리하지 않음
       - name: Backup and switch to new build
         id: switch
         uses: appleboy/ssh-action@v1.2.5
@@ -56,24 +58,28 @@ jobs:
             set -eu
             T="${{ secrets.TARGET_DIRECTORY }}"
             S="$T/.deploy_staging"
-            B="$T/backups/backup_$(date +%Y%m%d_%H%M%S)"
+            TS=$(date +%Y%m%d_%H%M%S)
+            B="$T/backups/backup_$TS"
+            cleanup() { rm -rf "$@" 2>/dev/null || true; }
 
             test -f "$S/index.html" || { echo "staging에 index.html 없음"; exit 1; }
 
+            # 현재 버전 백업 (@eaDir 제외)
             mkdir -p "$B"
             [ -f "$T/index.html" ] && cp "$T/index.html" "$B/"
-            [ -d "$T/resources" ] && cp -r "$T/resources" "$B/"
+            if [ -d "$T/resources" ]; then
+              (cd "$T" && tar --exclude='@eaDir' -cf - resources) | (cd "$B" && tar -xf -)
+            fi
 
-            # 교체: resources는 통째로 바꿔서 옛 해시 파일이 쌓이지 않게
-            rm -rf "$T/resources.old"
-            [ -d "$T/resources" ] && mv "$T/resources" "$T/resources.old"
+            # 교체: 폴더 이름만 바꾸는 방식이라 @eaDir가 있어도 실패하지 않음
+            [ -d "$T/resources" ] && mv "$T/resources" "$T/.old_resources_$TS"
             mv "$S/resources" "$T/resources"
             mv "$S/index.html" "$T/index.html"
-            rm -rf "$T/resources.old" "$S"
+            echo "배포 완료 (이전 버전 백업: $B)"
 
-            # 백업은 날짜와 상관없이 최근 5개만 유지
-            ls -1dt "$T"/backups/backup_* 2>/dev/null | tail -n +6 | xargs -r rm -rf
-            echo "배포 완료: $B 에 이전 버전 백업"
+            # 정리 (실패해도 배포 결과에는 영향 없음)
+            cleanup "$S" "$T"/.old_resources_* "$T/resources.old"
+            ls -1dt "$T"/backups/backup_* 2>/dev/null | tail -n +6 | while read -r d; do cleanup "$d"; done
 
       # 3) 실제 사이트가 새 빌드를 서비스하는지 확인
       - name: Verify live site
@@ -100,10 +106,11 @@ jobs:
             T="${{ secrets.TARGET_DIRECTORY }}"
             L=$(ls -1dt "$T"/backups/backup_* 2>/dev/null | head -1)
             if [ -n "$L" ] && [ -f "$L/index.html" ]; then
+              TS=$(date +%Y%m%d_%H%M%S)
+              [ -d "$T/resources" ] && mv "$T/resources" "$T/.old_resources_$TS"
+              [ -d "$L/resources" ] && cp -r "$L/resources" "$T/"
               cp "$L/index.html" "$T/"
-              [ -d "$L/resources" ] && rm -rf "$T/resources" && cp -r "$L/resources" "$T/"
               echo "롤백 완료: $L"
             else
               echo "롤백할 백업 없음"
             fi
-            rm -rf "$T/.deploy_staging"
