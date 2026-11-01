@@ -3,102 +3,107 @@ name: Deploy to Synology NAS
 on:
   push:
     branches: [main]
+  workflow_dispatch: # GitHub 화면에서 수동으로 다시 배포할 수 있게
+
+concurrency: # 배포가 겹치지 않게 (나중 것만 실행)
+  group: deploy-nas
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22' # Node 18은 지원 종료
           cache: 'npm'
 
       - name: Install dependencies
-        # run: npm install
         run: npm ci
-        
-      - name: Check build directory
-        run: |
-          if [ -d "build" ]; then
-            echo "Cleaning existing build directory"
-            rm -rf build
-          fi
 
       - name: Build project
         run: npm run build
-        
-      - name: Create backup on NAS
-        uses: appleboy/ssh-action@v1.0.0
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          port: ${{ secrets.SSH_PORT }}
-          username: ${{ secrets.SSH_USERNAME }}
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          script: |
-            # timestamp 생성
-            timestamp=$(date +%Y%m%d_%H%M%S)
-            
-            # backups 디렉토리 생성
-            mkdir -p "${{ secrets.TARGET_DIRECTORY }}/backups"
-            
-            # 현재 운영중인 파일들 백업
-            if [ -f "${{ secrets.TARGET_DIRECTORY }}/index.html" ]; then
-              mkdir -p "${{ secrets.TARGET_DIRECTORY }}/backups/backup_${timestamp}"
-              cp "${{ secrets.TARGET_DIRECTORY }}/index.html" "${{ secrets.TARGET_DIRECTORY }}/backups/backup_${timestamp}/"
-              
-              if [ -d "${{ secrets.TARGET_DIRECTORY }}/resources" ]; then
-                cp -r "${{ secrets.TARGET_DIRECTORY }}/resources" "${{ secrets.TARGET_DIRECTORY }}/backups/backup_${timestamp}/"
-              fi
-            fi
 
-      - name: Deploy to NAS
-        uses: appleboy/scp-action@v0.1.3
+      # 1) 새 빌드를 운영 폴더가 아닌 임시 폴더로 업로드
+      - name: Upload build to staging folder
+        uses: appleboy/scp-action@v1.0.0
         with:
           host: ${{ secrets.SSH_HOST }}
           port: ${{ secrets.SSH_PORT }}
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           source: "build/*"
-          target: ${{ secrets.TARGET_DIRECTORY }}
+          target: ${{ secrets.TARGET_DIRECTORY }}/.deploy_staging
           strip_components: 1
+          rm: true # 이전 임시 파일 정리 후 업로드
 
-      - name: Verify deployment
-        uses: appleboy/ssh-action@v1.0.0
+      # 2) 백업 → 교체 → 오래된 백업 정리 (실패하면 즉시 중단)
+      - name: Backup and switch to new build
+        id: switch
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.SSH_HOST }}
           port: ${{ secrets.SSH_PORT }}
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           script: |
-            if [ ! -f "${{ secrets.TARGET_DIRECTORY }}/index.html" ]; then
-              echo "Deployment verification failed - rolling back"
-              
-              # 가장 최신 백업 찾기
-              LATEST_BACKUP=$(ls -td ${{ secrets.TARGET_DIRECTORY }}/backups/backup_* | head -1)
-              
-              if [ -n "$LATEST_BACKUP" ]; then
-                # index.html 복원
-                cp "$LATEST_BACKUP/index.html" "${{ secrets.TARGET_DIRECTORY }}/"
-                
-                # resources 폴더 복원
-                if [ -d "$LATEST_BACKUP/resources" ]; then
-                  rm -rf "${{ secrets.TARGET_DIRECTORY }}/resources"
-                  cp -r "$LATEST_BACKUP/resources" "${{ secrets.TARGET_DIRECTORY }}/"
-                fi
-                
-                echo "Rollback completed using $LATEST_BACKUP"
-              else
-                echo "No backup found for rollback"
-                exit 1
-              fi
-            else
-              echo "Deployment verified successfully"
+            set -eu
+            T="${{ secrets.TARGET_DIRECTORY }}"
+            S="$T/.deploy_staging"
+            B="$T/backups/backup_$(date +%Y%m%d_%H%M%S)"
+
+            test -f "$S/index.html" || { echo "staging에 index.html 없음"; exit 1; }
+
+            mkdir -p "$B"
+            [ -f "$T/index.html" ] && cp "$T/index.html" "$B/"
+            [ -d "$T/resources" ] && cp -r "$T/resources" "$B/"
+
+            # 교체: resources는 통째로 바꿔서 옛 해시 파일이 쌓이지 않게
+            rm -rf "$T/resources.old"
+            [ -d "$T/resources" ] && mv "$T/resources" "$T/resources.old"
+            mv "$S/resources" "$T/resources"
+            mv "$S/index.html" "$T/index.html"
+            rm -rf "$T/resources.old" "$S"
+
+            # 백업은 날짜와 상관없이 최근 5개만 유지
+            ls -1dt "$T"/backups/backup_* 2>/dev/null | tail -n +6 | xargs -r rm -rf
+            echo "배포 완료: $B 에 이전 버전 백업"
+
+      # 3) 실제 사이트가 새 빌드를 서비스하는지 확인
+      - name: Verify live site
+        run: |
+          JS=$(ls build/resources/js/ | grep -m1 '^GirgirOS-.*\.js$')
+          for i in 1 2 3 4 5; do
+            if curl -fsS https://girgir.synology.me/ | grep -q "$JS"; then
+              echo "새 빌드($JS) 확인 완료"; exit 0
             fi
-            
-            # 7일 이상된 백업 삭제
-            find "${{ secrets.TARGET_DIRECTORY }}/backups" -name "backup_*" -type d -mtime +7 -exec rm -rf {} \; 2>/dev/null || true
+            sleep 5
+          done
+          echo "사이트가 새 빌드를 서비스하지 않음"; exit 1
+
+      # 4) 교체는 됐는데 사이트 확인이 실패했을 때만 직전 버전으로 되돌리기
+      - name: Rollback on failure
+        if: failure() && steps.switch.outcome == 'success'
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            T="${{ secrets.TARGET_DIRECTORY }}"
+            L=$(ls -1dt "$T"/backups/backup_* 2>/dev/null | head -1)
+            if [ -n "$L" ] && [ -f "$L/index.html" ]; then
+              cp "$L/index.html" "$T/"
+              [ -d "$L/resources" ] && rm -rf "$T/resources" && cp -r "$L/resources" "$T/"
+              echo "롤백 완료: $L"
+            else
+              echo "롤백할 백업 없음"
+            fi
+            rm -rf "$T/.deploy_staging"
