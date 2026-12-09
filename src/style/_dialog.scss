@@ -1,50 +1,215 @@
 // Start 메뉴에서 여는 98 스타일 대화상자 (Run, Shut Down)
+// 전역 button 리셋(padding: 0, min-height: auto)을 덮어쓰기 위해 98 컨트롤을 직접 정의한다.
+
+// 볼록한 98 버튼
+@mixin button98 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: vw(75);
+  height: vw(23);
+  padding: 0 vw(10);
+  border: none;
+  background: #c0c0c0;
+  color: #000;
+  font-family: inherit;
+  font-size: vw(12);
+  line-height: 1;
+  text-shadow: none;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080,
+    inset 2px 2px #dfdfdf;
+
+  &:not(:disabled):active {
+    box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf,
+      inset 2px 2px #808080;
+    padding-top: 2px;
+    padding-left: calc(#{vw(10)} + 1px);
+  }
+
+  &:focus {
+    outline: 1px dotted #000;
+    outline-offset: -4px;
+  }
+
+  &:disabled {
+    color: #808080;
+    text-shadow: 1px 1px 0 #fff;
+  }
+
+  span {
+    text-decoration: underline;
+  }
+}
+
+// 기본 버튼(Enter로 눌리는 버튼)은 바깥에 검은 테두리가 한 줄 더 있다.
+@mixin defaultButton98 {
+  box-shadow: inset 0 0 0 1px #0a0a0a, inset -2px -2px #0a0a0a, inset 2px 2px #fff,
+    inset -3px -3px #808080, inset 3px 3px #dfdfdf;
+
+  &:not(:disabled):active {
+    box-shadow: inset 0 0 0 1px #0a0a0a, inset 0 0 0 2px #808080;
+  }
+}
+
+// 움푹 들어간 98 입력칸
+@mixin sunken98 {
+  background: #fff;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf,
+    inset 2px 2px #0a0a0a;
+}
 
 .StartBar {
+  .runDialog,
+  .shutDownDialog {
+    font-size: vw(12);
+
+    .title-bar {
+      padding: 3px 2px 3px 3px;
+    }
+
+    .title-bar-text {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      padding-left: 2px;
+    }
+
+    .dialogButtons {
+      display: flex;
+      gap: vw(6);
+
+      button {
+        @include button98;
+      }
+
+      button[type="submit"] {
+        @include defaultButton98;
+      }
+    }
+  }
+
   .runDialog {
     position: fixed;
     left: vw(4);
-    bottom: calc(vw(40) + env(safe-area-inset-bottom));
+    bottom: calc(vw(38) + env(safe-area-inset-bottom));
     width: vw(400);
     z-index: 40;
 
     .window-body {
-      margin: vw(12) vw(10) vw(10);
+      margin: vw(14) vw(12) vw(12);
     }
 
     .runInfo {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: vw(14);
-      margin-bottom: vw(16);
+      margin-bottom: vw(18);
 
       p {
-        font-size: vw(13);
         line-height: 1.4;
       }
     }
 
     .runIcon {
       flex-shrink: 0;
-      width: vw(36);
-      height: vw(36);
+      width: vw(34);
+      height: vw(34);
       background: url("../assets/images/common/run-icon.png") no-repeat center / contain;
     }
 
     .runField {
-      font-size: vw(13);
+      display: flex;
+      align-items: center;
+      gap: vw(10);
 
-      label span { text-decoration: underline; }
-      input { flex: 1; height: vw(24); font-size: vw(13); }
+      label span {
+        text-decoration: underline;
+      }
     }
 
-    .runButtons {
+    // 입력칸 + 드롭다운 화살표로 된 콤보박스
+    .comboBox {
+      @include sunken98;
+      position: relative;
+      flex: 1;
       display: flex;
-      justify-content: flex-end;
-      gap: vw(6);
-      margin-top: vw(16);
+      height: vw(23);
+      padding: 2px;
+      box-sizing: border-box;
 
-      button { min-width: vw(80); font-size: vw(12); }
+      input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        padding: 0 vw(3);
+        border: none;
+        outline: none;
+        box-shadow: none;
+        background: transparent;
+        font-family: inherit;
+        font-size: vw(12);
+
+        &::selection {
+          background: #000080;
+          color: #fff;
+        }
+      }
+
+      .comboArrow {
+        @include button98;
+        flex-shrink: 0;
+        width: vw(17);
+        min-width: 0;
+        height: 100%;
+        padding: 0;
+
+        &::before {
+          content: "";
+          border-style: solid;
+          border-width: 4px 4px 0;
+          border-color: #000 transparent transparent;
+        }
+
+        &:not(:disabled):active {
+          padding: 1px 0 0 1px;
+        }
+
+        &:focus {
+          outline: none;
+        }
+      }
+
+      .comboList {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        max-height: vw(140);
+        overflow-y: auto;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        background: #fff;
+        border: 1px solid #000;
+        z-index: 1;
+
+        li {
+          padding: 1px vw(4);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+
+          &.highlighted {
+            background: #000080;
+            color: #fff;
+          }
+        }
+      }
+    }
+
+    .dialogButtons {
+      justify-content: flex-end;
+      margin-top: vw(18);
     }
   }
 
@@ -60,16 +225,16 @@
   }
 
   .shutDownDialog {
-    width: vw(380);
+    width: vw(360);
 
     .window-body {
-      margin: vw(14) vw(12) vw(12);
+      margin: vw(16) vw(14) vw(14);
     }
 
     .shutDownBody {
       display: flex;
       align-items: flex-start;
-      gap: vw(16);
+      gap: vw(18);
     }
 
     .shutDownIcon {
@@ -85,35 +250,29 @@
       box-shadow: none;
       padding: 0;
       margin: 0;
-      font-size: vw(13);
 
-      legend { padding: 0; margin-bottom: vw(10); background: none; }
-      .field-row { margin-top: vw(6); }
-      label span { text-decoration: underline; }
+      legend {
+        padding: 0;
+        margin-bottom: vw(10);
+        background: none;
+      }
+
+      .field-row {
+        margin-top: vw(6);
+      }
+
+      label {
+        font-size: vw(12);
+
+        span {
+          text-decoration: underline;
+        }
+      }
     }
 
-    .shutDownButtons {
-      display: flex;
+    .dialogButtons {
       justify-content: center;
-      gap: vw(6);
-      margin-top: vw(18);
-
-      button { min-width: vw(80); font-size: vw(12); }
-      button span { text-decoration: underline; }
+      margin-top: vw(20);
     }
-  }
-}
-
-.StartBar .runDialog,
-.StartBar .shutDownDialog {
-  .title-bar {
-    padding: 2px 3px;
-  }
-
-  .title-bar-text {
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1;
-    padding-left: 2px;
   }
 }

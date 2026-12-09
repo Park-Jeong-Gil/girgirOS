@@ -75,7 +75,7 @@ function ShutDownDialog({ onClose }: ShutDownDialogProps) {
               </div>
             </fieldset>
           </div>
-          <div className="shutDownButtons">
+          <div className="dialogButtons">
             <button type="submit">OK</button>
             <button type="button" onClick={onClose}>Cancel</button>
             <button type="button" onClick={handleHelp}><span>H</span>elp</button>

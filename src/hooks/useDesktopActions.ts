@@ -6,6 +6,7 @@ import {
   programStatus,
   windowOrder,
 } from "../store/useProgramStatus";
+import type { AlertIcon } from "../store/useProgramStatus";
 import { contact, programs, works } from "../constants/desktopData";
 
 const DEFAULT_SIZE = { width: 840, height: 600 };
@@ -58,11 +59,11 @@ function useDesktopActions() {
   );
 
   const showAlert = useCallback(
-    (id: string, name: string, description: string) => {
+    (id: string, name: string, description: string, icon?: AlertIcon) => {
       setActiveAlert((prev) =>
         prev.some((alert) => alert.id === id)
           ? prev
-          : [...prev, { id, name, description }]
+          : [...prev, { id, name, description, icon }]
       );
     },
     [setActiveAlert]

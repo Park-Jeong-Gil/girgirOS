@@ -184,6 +184,7 @@ function Background() {
           id={data.id}
           name={data.name}
           description={data.description}
+          icon={data.icon}
           layer={index}
         />
       ))}

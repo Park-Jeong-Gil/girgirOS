@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Draggable, {DraggableEvent, DraggableData } from 'react-draggable';
 import { useRecoilState } from 'recoil';
 import { currentAlert } from '../store/useProgramStatus';
+import type { AlertIcon } from '../store/useProgramStatus';
 import ding from '../assets/sounds/ding.wav';
 import { soundState } from "../store/useSystemStatus";
 
@@ -10,12 +11,19 @@ interface AlertProps {
   name: string;
   description: string;
   layer: number;
+  icon?: AlertIcon;
 }
 
-function Alert({ id, name, description, layer }: AlertProps) {
+// 여러 개가 뜨면 98처럼 조금씩 어긋나게 쌓는다.
+const CASCADE_OFFSET = 24;
+
+function Alert({ id, name, description, layer, icon }: AlertProps) {
   const [, setAlert] = useRecoilState(currentAlert);
   const [soundActive] = useRecoilState(soundState);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [position, setPosition] = useState({
+    x: layer * CASCADE_OFFSET,
+    y: layer * CASCADE_OFFSET,
+  });
   const alertRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -59,7 +67,10 @@ function Alert({ id, name, description, layer }: AlertProps) {
           </div>
         </div>
         <div className="window-body">
-          <p>{description}</p>
+          <div className="alertMessage">
+            {icon && <span className={`alertIcon ${icon}`} aria-hidden="true"></span>}
+            <p>{description}</p>
+          </div>
           <section className="field-row">
             <button onClick={handleClose}>OK</button>
           </section>

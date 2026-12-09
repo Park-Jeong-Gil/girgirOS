@@ -122,18 +122,21 @@
 }
 
 // <DEL> 로 들어가는 CMOS Setup 화면
+// 80x25 텍스트 모드처럼 화면 높이를 25줄로 나눠서 한 줄 높이를 정한다.
 .biosSetup {
+  $row: 4vh;
+
   position: fixed;
   inset: 0;
   z-index: 3;
   display: flex;
   flex-direction: column;
-  padding: vw(24) vw(40);
+  padding: $row calc(#{$row} * 1.5);
   background: #0000aa;
   color: #c0c0c0;
   font-family: "Menlo", "DungGeunMo", monospace;
-  font-size: vw(17);
-  line-height: 1.5;
+  font-size: min(2.4vh, 1.6vw);
+  line-height: $row;
 
   button {
     background: none;
@@ -147,12 +150,13 @@
     text-align: left;
     cursor: pointer;
 
-    &:focus { outline: none; }
+    &:focus {
+      outline: none;
+    }
   }
 
   .setupHeader {
-    padding: vw(6) 0;
-    border: vw(2) double #c0c0c0;
+    border: 3px double #c0c0c0;
     text-align: center;
     color: #fff;
   }
@@ -161,26 +165,35 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     flex: 1;
-    border: vw(2) double #c0c0c0;
+    border: 3px double #c0c0c0;
     border-top: none;
 
     ul {
-      padding: vw(20) vw(24);
+      padding: $row calc(#{$row} * 0.75);
 
-      + ul { border-left: vw(2) double #c0c0c0; }
+      + ul {
+        border-left: 3px double #c0c0c0;
+      }
     }
 
-    li + li { margin-top: vw(10); }
+    li {
+      display: flex;
 
-    button {
-      color: #ffff55;
-      padding: 0 vw(6);
-
-      .arrow {
-        display: inline-block;
-        width: vw(20);
-        color: #fff;
+      + li {
+        margin-top: $row;
       }
+    }
+
+    .arrow {
+      flex-shrink: 0;
+      width: 2ch;
+      color: #fff;
+    }
+
+    li button {
+      padding: 0 1ch;
+      line-height: inherit;
+      color: #ffff55;
 
       &.selected {
         background: #aa0000;
@@ -191,12 +204,18 @@
 
   .setupDetail {
     flex: 1;
-    padding: vw(20) vw(24);
-    border: vw(2) double #c0c0c0;
+    padding: $row calc(#{$row} * 1.5);
+    border: 3px double #c0c0c0;
     border-top: none;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
 
     h2 {
-      margin-bottom: vw(16);
+      margin-bottom: $row;
       color: #fff;
       font-size: inherit;
       text-align: center;
@@ -204,28 +223,36 @@
 
     .detailRow {
       display: flex;
-      gap: vw(24);
+      gap: 2ch;
 
-      + .detailRow { margin-top: vw(8); }
+      dt {
+        width: 35%;
+        flex-shrink: 0;
+      }
 
-      dt { width: 35%; flex-shrink: 0; }
-      dd { color: #ffff55; }
+      dd {
+        color: #ffff55;
+      }
     }
 
     .detailBack {
-      margin-top: vw(24);
+      margin-top: $row;
       color: #fff;
     }
   }
 
   .setupFooter {
-    padding: vw(6) vw(12);
-    border: vw(2) double #c0c0c0;
+    padding: 0 1ch;
+    border: 3px double #c0c0c0;
     border-top: none;
 
     .setupHelp {
       color: #fff;
       text-align: center;
+    }
+
+    .touchHint {
+      display: none;
     }
   }
 
@@ -234,27 +261,75 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    min-width: vw(420);
+    min-width: 40ch;
     max-width: 80%;
-    padding: vw(20) vw(28);
+    padding: $row 3ch;
     background: #aa0000;
-    border: vw(3) double #fff;
+    border: 3px double #c0c0c0;
     color: #fff;
     text-align: center;
 
     .popupButtons {
       display: flex;
       justify-content: center;
-      gap: vw(24);
-      margin-top: vw(14);
+      gap: 3ch;
+      margin-top: $row;
     }
   }
 
   @include mo {
-    padding: vw(12);
-    font-size: 12px;
+    $moRow: 3.2vh;
 
-    .setupMenu { grid-template-columns: 1fr; }
-    .setupMenu ul + ul { border-left: none; }
+    padding: $moRow 2ch;
+    font-size: 3.2vw;
+    line-height: $moRow;
+
+    .setupMenu {
+      grid-template-columns: 1fr;
+
+      ul {
+        padding: $moRow 1ch;
+
+        + ul {
+          border-left: none;
+          border-top: 3px double #c0c0c0;
+        }
+      }
+
+      li + li {
+        margin-top: calc(#{$moRow} * 0.5);
+      }
+    }
+
+    .setupDetail {
+      padding: $moRow 1ch;
+
+      .detailRow {
+        flex-direction: column;
+        gap: 0;
+
+        + .detailRow {
+          margin-top: calc(#{$moRow} * 0.5);
+        }
+
+        dt {
+          width: auto;
+        }
+      }
+    }
+
+    .setupHeader .copyright,
+    .setupFooter .keyHint {
+      display: none;
+    }
+
+    .setupFooter .touchHint {
+      display: block;
+    }
+
+    .setupPopup {
+      min-width: 80%;
+      padding: $moRow 2ch;
+    }
   }
 }

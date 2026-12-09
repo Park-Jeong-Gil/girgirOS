@@ -171,12 +171,12 @@ function BiosSetup({ onSaveExit, onExit }: BiosSetupProps) {
 
   const renderItem = (item: MenuItem, index: number) => (
     <li key={item.title}>
+      <span className="arrow" aria-hidden="true">{item.rows ? "►" : ""}</span>
       <button
         className={index === selected ? "selected" : ""}
         onMouseEnter={() => setSelected(index)}
         onClick={() => open(item)}
       >
-        <span className="arrow">{item.rows ? "►" : ""}</span>
         {item.title}
       </button>
     </li>
@@ -185,7 +185,8 @@ function BiosSetup({ onSaveExit, onExit }: BiosSetupProps) {
   return (
     <section className="biosSetup" aria-label="CMOS Setup Utility">
       <header className="setupHeader">
-        CMOS Setup Utility - Copyright (C) 2024 GIRGIR Software
+        CMOS Setup Utility
+        <span className="copyright"> - Copyright (C) 2024 GIRGIR Software</span>
       </header>
 
       {detail ? (
@@ -211,7 +212,16 @@ function BiosSetup({ onSaveExit, onExit }: BiosSetupProps) {
       )}
 
       <footer className="setupFooter">
-        <p>Esc : Quit &nbsp;&nbsp; ↑ ↓ → ← : Select Item &nbsp;&nbsp; F10 : Save &amp; Exit Setup</p>
+        <p className="keyHint">
+          Esc : Quit &nbsp;&nbsp; ↑ ↓ → ← : Select Item &nbsp;&nbsp; F10 : Save &amp; Exit Setup
+        </p>
+        <p className="touchHint">
+          {detail ? (
+            <button onClick={() => setDetail(null)}>◄ Tap : Back</button>
+          ) : (
+            "Tap : Select Item"
+          )}
+        </p>
         <p className="setupHelp">{detail ? detail.help : MENU[selected].help}</p>
       </footer>
 

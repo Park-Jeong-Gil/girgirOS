@@ -2,10 +2,17 @@ div.alertWindow {
   width: vw(250); min-height: auto;
   position: absolute;
   top:50%; left:50%;
+  // 드래그는 transform 을 쓰므로 가운데 정렬은 margin 으로 맞춘다.
+  margin: calc(#{vw(90)} * -1) 0 0 calc(#{vw(250)} / -2);
+
+  &:has(.alertIcon){
+    width: vw(340);
+    margin-left: calc(#{vw(340)} / -2);
+  }
   z-index: 30 !important;
   box-shadow: inset vw(-1) vw(-1) 0 #0c0c0c, inset vw(1) vw(1) 0 #ffffff, inset vw(-1) vw(-1) 0 #808088, inset vw(2) vw(2) 0 #bbc3c4;
   
-  &:not(:focus){
+  &:not(:focus-within){
     .title-bar{background: linear-gradient(90deg, grey, #b5b5b5);}
   }
 
@@ -20,8 +27,24 @@ div.alertWindow {
     }
   }
 
-  .window-body > p{
-    margin: vw(32) vw(16);
+  .alertMessage{
+    display: flex;
+    align-items: flex-start;
+    gap: vw(14);
+    margin: vw(24) vw(16) vw(20);
+  }
+
+  .alertIcon{
+    flex-shrink: 0;
+    width: vw(32); height: vw(32);
+    background: no-repeat center / contain;
+
+    &.error{ background-image: url('../assets/images/common/error-32x32-8bpp.png'); }
+    &.info{ background-image: url('../assets/images/common/info-32x32-8bpp.png'); }
+  }
+
+  .alertMessage p{
+    margin: vw(8) 0;
     font-size: vw(16);
     font-family: "W95", "Pretendard", "Segoe UI", Tahoma, Verdana, sans-serif;
     font-weight: 500;

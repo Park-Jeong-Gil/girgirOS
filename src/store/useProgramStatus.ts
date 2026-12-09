@@ -9,10 +9,13 @@ interface Program {
   }
 }
 
+export type AlertIcon = 'error' | 'info';
+
 interface Alrert {
   id: string;
   name: string;
   description: string;
+  icon?: AlertIcon;
 }
 
 export const programStatus = atom<Program[]>({

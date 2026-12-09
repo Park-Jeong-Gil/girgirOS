@@ -75,9 +75,10 @@
     width: vw(360); height: 0; background-color: silver; 
     position: absolute; left: 0; bottom: vw(32); z-index: 2;
     text-align: left; overflow: hidden;
-    transition: height .1s ease-out;
 
+    // 98 시작 메뉴는 열릴 때만 미끄러져 올라오고, 닫힐 때는 바로 사라진다.
     &.active{
+      transition: height .1s ease-out;
       height: vw(494); padding: vw(2);
       box-shadow: inset vw(-1) vw(-1) #0a0a0a, inset vw(1) vw(1) #dfdfdf, inset vw(-1) vw(-1) grey, inset vw(2) vw(2) #fff;
     }

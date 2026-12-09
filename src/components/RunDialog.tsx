@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
 import useDesktopActions from "../hooks/useDesktopActions";
 
 interface RunDialogProps {
@@ -41,6 +41,8 @@ function RunDialog({ onClose, onShutDown }: RunDialogProps) {
   const { openProgram, showAlert } = useDesktopActions();
   const [history] = useState<string[]>(loadHistory);
   const [value, setValue] = useState(history[0] ?? "");
+  const [listOpen, setListOpen] = useState(false);
+  const [highlighted, setHighlighted] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -52,6 +54,41 @@ function RunDialog({ onClose, onShutDown }: RunDialogProps) {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
+
+  const toggleList = () => {
+    if (!history.length) return;
+    setHighlighted(history.indexOf(value));
+    setListOpen((prev) => !prev);
+  };
+
+  const pickHistory = (item: string) => {
+    setValue(item);
+    setListOpen(false);
+    inputRef.current?.focus();
+  };
+
+  // 98 콤보박스처럼 Alt+↓ 로 목록을 열고, 열린 상태에서는 ↑↓/Enter/Esc 로 고른다.
+  const handleInputKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (!listOpen) {
+      if ((e.altKey && e.key === "ArrowDown") || e.key === "F4") {
+        e.preventDefault();
+        toggleList();
+      }
+      return;
+    }
+
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      setHighlighted((prev) => Math.min(Math.max(prev + step, 0), history.length - 1));
+    } else if (e.key === "Enter" && highlighted >= 0) {
+      e.preventDefault();
+      pickHistory(history[highlighted]);
+    } else if (e.key === "Escape") {
+      e.stopPropagation();
+      setListOpen(false);
+    }
+  };
 
   const saveHistory = (command: string) => {
     const next = [command, ...history.filter((item) => item !== command)].slice(0, 10);
@@ -77,7 +114,8 @@ function RunDialog({ onClose, onShutDown }: RunDialogProps) {
         showAlert(
           "runFormat",
           "Format C:",
-          "C: 드라이브를 포맷할 수 없습니다. 여기 담긴 포트폴리오가 너무 소중하기 때문입니다."
+          "C: 드라이브를 포맷할 수 없습니다. 여기 담긴 포트폴리오가 너무 소중하기 때문입니다.",
+          "error"
         );
         return;
       case "hire":
@@ -87,7 +125,8 @@ function RunDialog({ onClose, onShutDown }: RunDialogProps) {
         showAlert(
           "runHire",
           "탁월한 선택",
-          "훌륭한 결정입니다! 방금 열린 프로필 창에서 연락처를 확인해 주세요."
+          "훌륭한 결정입니다! 방금 열린 프로필 창에서 연락처를 확인해 주세요.",
+          "info"
         );
         return;
       case "cmd":
@@ -96,7 +135,8 @@ function RunDialog({ onClose, onShutDown }: RunDialogProps) {
         showAlert(
           "runCmd",
           "MS-DOS Prompt",
-          "MS-DOS 모드는 다음 업데이트에서 만나요. 그 전까지는 이 Run 창을 터미널이라고 생각해 주세요."
+          "MS-DOS 모드는 다음 업데이트에서 만나요. 그 전까지는 이 Run 창을 터미널이라고 생각해 주세요.",
+          "info"
         );
         return;
       case "shutdown":
@@ -106,14 +146,15 @@ function RunDialog({ onClose, onShutDown }: RunDialogProps) {
       case "rm -rf /":
       case "del *.*":
       case "deltree c:\\":
-        showAlert("runRm", "Access Denied", "좋은 시도였습니다. 하지만 이 컴퓨터는 생각보다 튼튼합니다.");
+        showAlert("runRm", "Access Denied", "좋은 시도였습니다. 하지만 이 컴퓨터는 생각보다 튼튼합니다.", "error");
         return;
     }
 
     showAlert(
       `runNotFound${Date.now()}`,
       raw.trim(),
-      `Cannot find the file '${raw.trim()}' (or one of its components). Make sure the path and filename are correct and that all required libraries are available.`
+      `Cannot find the file '${raw.trim()}' (or one of its components). Make sure the path and filename are correct and that all required libraries are available.`,
+      "error"
     );
   };
 
@@ -144,26 +185,53 @@ function RunDialog({ onClose, onShutDown }: RunDialogProps) {
             and Windows will open it for you.
           </p>
         </div>
-        <div className="field-row runField">
+        <div className="runField">
           <label htmlFor="runInput">
             <span>O</span>pen:
           </label>
-          <input
-            id="runInput"
-            ref={inputRef}
-            type="text"
-            list="runHistory"
-            autoComplete="off"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-          />
-          <datalist id="runHistory">
-            {history.map((item) => (
-              <option key={item} value={item} />
-            ))}
-          </datalist>
+          <div className="comboBox">
+            <input
+              id="runInput"
+              ref={inputRef}
+              type="text"
+              role="combobox"
+              aria-expanded={listOpen}
+              aria-controls="runHistory"
+              autoComplete="off"
+              spellCheck={false}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={handleInputKeyDown}
+              onBlur={() => setListOpen(false)}
+            />
+            <button
+              type="button"
+              className="comboArrow"
+              aria-label="Show history"
+              tabIndex={-1}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={toggleList}
+            ></button>
+            {listOpen && (
+              <ul className="comboList" id="runHistory" role="listbox">
+                {history.map((item, index) => (
+                  <li
+                    key={item}
+                    role="option"
+                    aria-selected={index === highlighted}
+                    className={index === highlighted ? "highlighted" : ""}
+                    onMouseEnter={() => setHighlighted(index)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => pickHistory(item)}
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
-        <div className="runButtons">
+        <div className="dialogButtons">
           <button type="submit">OK</button>
           <button type="button" onClick={onClose}>Cancel</button>
           <button type="button" disabled>Browse...</button>
