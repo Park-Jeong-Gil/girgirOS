@@ -1,220 +1,144 @@
-import { useEffect, useState } from "react";
-import { currentAlert, currentProgram, programStatus } from "../store/useProgramStatus"; 
-import { useRecoilState } from "recoil";
-import { systemState } from "../store/useSystemStatus";
+import { useCallback, useEffect, useState } from "react";
+import { useRecoilState, useRecoilValue } from "recoil";
+import { currentProgram, programStatus } from "../store/useProgramStatus";
 import { programs } from "../constants/desktopData";
+import useDesktopActions from "../hooks/useDesktopActions";
+import RunDialog from "./RunDialog";
+import ShutDownDialog from "./ShutDownDialog";
 
-interface StartProps {}
+type Dialog = "run" | "shutdown" | null;
 
-function Start({}: StartProps) {
-  const [, setSystemStatus] = useRecoilState(systemState);
-  const [currentTime, setCurrentTime] = useState<string>(new Date().toLocaleTimeString());
-  const [programArr, setProgramArr] = useRecoilState(programStatus);
+function Start() {
+  const programArr = useRecoilValue(programStatus);
   const [activeProgram, setActiveProgram] = useRecoilState(currentProgram);
-  const [, setActiveAlert] = useRecoilState(currentAlert);
+  const { openProgram, showAlert } = useDesktopActions();
   const [startMenuActive, setStartMenuActive] = useState<boolean>(false);
-  const [isoTime, setIsoTime] = useState<string>(new Date().toISOString());
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [now, setNow] = useState<Date>(new Date());
 
+  // 98 시계는 분 단위라 분이 바뀔 때만 다시 그린다.
   useEffect(() => {
     const timer = setInterval(() => {
-      const now = new Date();
-      setCurrentTime(now.toLocaleTimeString());
-
-      const isoTime = now.toISOString().split('.')[0];
-      setIsoTime(isoTime);
+      const next = new Date();
+      setNow((prev) => (prev.getMinutes() === next.getMinutes() ? prev : next));
     }, 1000);
 
-    return () => {
-      clearInterval(timer);
-    };
+    return () => clearInterval(timer);
   }, []);
-
-  useEffect(() => {
-    const $DeskTopScreen = document.querySelector('.DeskTopScreen');
-    const $appPanel = $DeskTopScreen?.querySelector('.appPanelWrap');
-    const $programs = $appPanel?.querySelectorAll('button');
-    
-    const handleActiveProgram = (e: Event) => {
-      const target = e.currentTarget as HTMLElement;
-      const programKey = target.getAttribute('data-program-name') || '';
-      const $ProgramWindows = $DeskTopScreen?.querySelectorAll('.ProgramWindow');
-
-      setActiveProgram(programKey);
-      
-      $ProgramWindows?.forEach(prog => {
-        if (prog.id.includes(programKey)) {
-          prog.classList.remove('minimized');
-        }
-      });
-    };
-        
-    $programs?.forEach((elem) => {
-      elem.addEventListener('click', handleActiveProgram);
-    });
-    
-    return () => {
-      $programs?.forEach((elem) => {
-        elem.removeEventListener('click', handleActiveProgram);
-      });
-    };
-  }, [activeProgram]);
-
-  const toggleStartMenu = () => {
-    setStartMenuActive((prevState) => !prevState);
-  };
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      const startButton = document.querySelector('.StartButton');
-      const startMenu = document.querySelector('.startMenu');
+      const startButton = document.querySelector(".StartButton");
+      const startMenu = document.querySelector(".startMenu");
 
       if (
-        startButton && 
-        startMenu && 
-        !startButton.contains(target) && 
+        startButton &&
+        startMenu &&
+        !startButton.contains(target) &&
         !startMenu.contains(target)
       ) {
         setStartMenuActive(false);
       }
     };
 
-    // 전역 클릭 이벤트 등록
-    window.addEventListener('click', handleClickOutside);
-
-    return () => {
-      // 전역 클릭 이벤트 제거
-      window.removeEventListener('click', handleClickOutside);
-    };
+    window.addEventListener("click", handleClickOutside);
+    return () => window.removeEventListener("click", handleClickOutside);
   }, []);
 
-  const hadnleShutDowunScreen =()=>{
-    setSystemStatus('shutDown')
-  }
-
-  const minimizeAllPrograms = () => {
-    const $DeskTopScreen = document.querySelector('.DeskTopScreen');
-    const $ProgramWindows = $DeskTopScreen?.querySelectorAll('.ProgramWindow');
-    setActiveProgram('');
-
-    $ProgramWindows?.forEach(prog => {
-      prog.classList.add('minimized');
-    });
+  const openDialog = (next: Dialog) => {
+    setStartMenuActive(false);
+    setDialog(next);
   };
 
-  const handleClickRun=()=>{
-    setActiveAlert(  prevArr => {
-      if (prevArr.some(alert => alert.id === 'run')) {
-        return prevArr;
-      }
-      return [
-        ...prevArr,
-        {
-          id: 'run',
-          name: 'run',
-          description: 'Not supported.'
-        }
-      ];
-    })
-  }
+  const closeDialog = useCallback(() => setDialog(null), []);
 
-  const handleClickHelp=()=>{
-    if(!programArr.some(prog => prog.program === 'about')){
-      setProgramArr([...programArr, { program: programs.ABOUT_ME.ID, name: programs.ABOUT_ME.NAME, initialSize: { width: programs.ABOUT_ME.SIZE.width, height:  programs.ABOUT_ME.SIZE.height } }]);
+  // 활성 창 버튼을 다시 누르면 최소화, 아니면 복원하고 앞으로 가져온다.
+  const handleTaskbarClick = (programId: string) => {
+    const $window = document.querySelector(`#${programId}App`);
+    const isMinimized = $window?.classList.contains("minimized");
+
+    if (activeProgram === programId && !isMinimized) {
+      $window?.classList.add("minimized");
+      setActiveProgram("");
+      return;
     }
-    setActiveProgram(programs.ABOUT_ME.ID);
-  }
 
-  const handleClickFind=()=>{
-    setActiveAlert(  prevArr => {
-      if (prevArr.some(alert => alert.id === 'find')) {
-        return prevArr;
-      }
-      return [
-        ...prevArr,
-        {
-          id: 'find',
-          name: 'find',
-          description: 'Not supported.'
-        }
-      ];
-    })
-  }  
+    $window?.classList.remove("minimized");
+    setActiveProgram(programId);
+  };
 
-  const handleClickSetting=()=>{
-    setActiveAlert(  prevArr => {
-      if (prevArr.some(alert => alert.id === 'setting')) {
-        return prevArr;
-      }
-      return [
-        ...prevArr,
-        {
-          id: 'setting',
-          name: 'setting',
-          description: 'Not supported.'
-        }
-      ];
-    })
-  }  
+  const minimizeAllPrograms = () => {
+    setActiveProgram("");
+    document
+      .querySelectorAll(".DeskTopScreen .ProgramWindow")
+      .forEach((prog) => prog.classList.add("minimized"));
+  };
 
-  const handleClickDocuments=()=>{
-    if(!programArr.some(prog => prog.program === 'myDoc')){
-      setProgramArr([...programArr, { program: programs.PROJECTS.ID, name: programs.PROJECTS.NAME, initialSize: { width: programs.PROJECTS.SIZE.width, height:  programs.PROJECTS.SIZE.height } }]);
-    }
-    setActiveProgram(programs.PROJECTS.ID);
-  }  
+  const handleMenuOpen = (programId: string) => {
+    setStartMenuActive(false);
+    openProgram(programId);
+  };
 
-  const handleClickPrograms=()=>{
-    setActiveAlert(  prevArr => {
-      if (prevArr.some(alert => alert.id === 'programs')) {
-        return prevArr;
-      }
-      return [
-        ...prevArr,
-        {
-          id: 'programs',
-          name: 'programs',
-          description: 'Not supported.'
-        }
-      ];
-    })
-  }  
+  const handleNotSupported = (id: string) => {
+    setStartMenuActive(false);
+    showAlert(id, id, "Not supported.");
+  };
+
+  const timeText = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const dateText = now.toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
   return (
     <div className="StartBar">
       <div className="startWrap">
-        <button           
+        <button
           className={`StartButton ${startMenuActive ? "active" : ""}`}
-          onClick={toggleStartMenu}
+          onClick={() => setStartMenuActive((prev) => !prev)}
+          aria-label="Start"
         ></button>
         <div className={`startMenu ${startMenuActive ? "active" : ""}`}>
           <span className="sideLabel"><strong>Windows</strong> 91</span>
           <ul>
-            <li><button className="startpPrograms" onClick={handleClickPrograms}><span>P</span>rograms</button></li>
-            <li><button className="startDocuments" onClick={handleClickDocuments}><span>D</span>ocuments</button></li>
-            <li><button className="startSetting" onClick={handleClickSetting}><span>S</span>etting</button></li>
-            <li><button className="startFind" onClick={handleClickFind}><span>F</span>ind</button></li>
-            <li><button className="startHelp" onClick={handleClickHelp}><span>H</span>elp</button></li>
-            <li><button className="startRun" onClick={handleClickRun}><span>R</span>un...</button></li>
-            <li><button className="startShutdown" onClick={hadnleShutDowunScreen}>Sh<span>u</span>t Down...</button></li>
+            <li><button className="startpPrograms" onClick={() => handleNotSupported("programs")}><span>P</span>rograms</button></li>
+            <li><button className="startDocuments" onClick={() => handleMenuOpen(programs.PROJECTS.ID)}><span>D</span>ocuments</button></li>
+            <li><button className="startSetting" onClick={() => handleNotSupported("setting")}><span>S</span>etting</button></li>
+            <li><button className="startFind" onClick={() => handleNotSupported("find")}><span>F</span>ind</button></li>
+            <li><button className="startHelp" onClick={() => handleMenuOpen(programs.ABOUT_ME.ID)}><span>H</span>elp</button></li>
+            <li><button className="startRun" onClick={() => openDialog("run")}><span>R</span>un...</button></li>
+            <li><button className="startShutdown" onClick={() => openDialog("shutdown")}>Sh<span>u</span>t Down...</button></li>
           </ul>
         </div>
       </div>
       <div className="quickButtonWrap">
-        <button className="quickBtn" onClick={minimizeAllPrograms}></button>
+        <button className="quickBtn" onClick={minimizeAllPrograms} aria-label="Show Desktop"></button>
       </div>
       <div className="appPanelWrap">
-        {programArr.length > 0 && programArr.map((item, index) => (
-          <button className="runningProgram active" key={index} data-program-name={item.program}>
+        {programArr.map((item) => (
+          <button
+            className={`runningProgram ${item.program === activeProgram ? "active" : ""}`}
+            key={item.program}
+            data-program-name={item.program}
+            onClick={() => item.program && handleTaskbarClick(item.program)}
+          >
             <span>{item.name}</span>
           </button>
         ))}
       </div>
       <div className="notiWrap">
-        <time dateTime={isoTime}>{currentTime}</time>
+        <time dateTime={now.toISOString()} title={dateText}>{timeText}</time>
       </div>
+
+      {dialog === "run" && (
+        <RunDialog onClose={closeDialog} onShutDown={() => setDialog("shutdown")} />
+      )}
+      {dialog === "shutdown" && <ShutDownDialog onClose={closeDialog} />}
     </div>
-  )
+  );
 }
 
 export default Start;

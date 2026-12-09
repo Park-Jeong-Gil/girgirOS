@@ -18,7 +18,7 @@ interface IconProps {
 const Icon = forwardRef<HTMLButtonElement, IconProps>(
   ({ type, id, name, desc }, ref) => {
     const [programArr, setProgramArr] = useRecoilState(programStatus);
-    const [activeProgram, setActiveProgram] = useRecoilState(currentProgram);
+    const [, setActiveProgram] = useRecoilState(currentProgram);
     const [, setActiveAlert] = useRecoilState(currentAlert);
 
     const handleRunProgram = useCallback(
@@ -121,23 +121,6 @@ const Icon = forwardRef<HTMLButtonElement, IconProps>(
         }
       };
     }, [handleRunProgram, id]);
-
-    useEffect(() => {
-      const appPanel = document.querySelector(".appPanelWrap");
-
-      if (appPanel) {
-        appPanel.querySelectorAll("button").forEach((prog) => {
-          prog.classList.remove("active");
-        });
-
-        if (activeProgram !== "") {
-          const activeProg = appPanel.querySelector(
-            `[data-program-name=${activeProgram}]`
-          );
-          activeProg?.classList.add("active");
-        }
-      }
-    }, [activeProgram]);
 
     return (
       <button ref={ref} id={id} className={`appIcon ${type}`} title={desc}>

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useRecoilState } from "recoil";
-import { currentProgram, programStatus } from "../store/useProgramStatus";
+import { currentProgram, programStatus, windowOrder } from "../store/useProgramStatus";
 import Draggable, {DraggableEvent, DraggableData } from 'react-draggable';
 import About from "./contents/About";
 import Explorer from "./application/Explorer";
@@ -20,6 +20,7 @@ interface ProgramProps {
 function Program({ name, programId, layer, initialSize }: ProgramProps) {
   const [, setProgramArr] = useRecoilState(programStatus);
   const [activeProgram, setActiveProgram] = useRecoilState(currentProgram);
+  const [order, setOrder] = useRecoilState(windowOrder);
 
   const [size, setSize] = useState(initialSize);
   const [isResizing, setIsResizing] = useState(false);
@@ -69,6 +70,29 @@ function Program({ name, programId, layer, initialSize }: ProgramProps) {
       // document.querySelector(`#${activeProgram}App`)?.setAttribute('style', `z-index: ${layer + 1}`);
     }
   }, [activeProgram]);
+
+  // 활성화된 창을 쌓는 순서의 맨 위로 올린다.
+  useEffect(() => {
+    if (!programId || activeProgram !== programId) return;
+    setOrder((prev) =>
+      prev[prev.length - 1] === programId
+        ? prev
+        : [...prev.filter((id) => id !== programId), programId]
+    );
+  }, [activeProgram, programId, setOrder]);
+
+  useEffect(() => {
+    // 창을 여는 동안 잠깐 모래시계 커서를 보여준다.
+    const $desktop = document.querySelector(".DeskTopScreen");
+    $desktop?.classList.add("busy");
+    const busyTimer = setTimeout(() => $desktop?.classList.remove("busy"), 400);
+
+    return () => {
+      clearTimeout(busyTimer);
+      $desktop?.classList.remove("busy");
+      setOrder((prev) => prev.filter((id) => id !== programId));
+    };
+  }, [programId, setOrder]);
 
   const handleMouseMove = (e: MouseEvent) => {
     if (!isResizing || !resizeDirection) return;
@@ -161,6 +185,11 @@ function Program({ name, programId, layer, initialSize }: ProgramProps) {
     }
   };
 
+  const handleTitleDoubleClick = (e: React.MouseEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest(".title-bar-controls")) return;
+    handleMaximize();
+  };
+
   const handleFocus = (e: React.SyntheticEvent<HTMLElement, Event>) => {
     const target = e.currentTarget as HTMLElement;
     const $currentProgram = target.closest('.window') as HTMLElement;
@@ -229,13 +258,13 @@ function Program({ name, programId, layer, initialSize }: ProgramProps) {
           height: isMaximized ? "100%" : size.height,
           top: isMaximized ? 0 : undefined,
           left: isMaximized ? 0 : undefined,
-          zIndex: layer + 1,
+          zIndex: (programId ? order.indexOf(programId) : -1) + 2,
         }}
         onFocus={handleFocus}
         tabIndex={0}
       >
         <div className="container">
-          <header className="title-bar">
+          <header className="title-bar" onDoubleClick={handleTitleDoubleClick}>
             <h2 className="title-bar-text">{name}</h2>
             <div className="title-bar-controls">
               <button aria-label="Minimize" onClick={handleMinimize} onMouseDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}></button>

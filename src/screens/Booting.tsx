@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import bootLogo1 from "../assets/images/common/bootLogo1.png";
 import { soundState, systemState } from "../store/useSystemStatus";
 import { useRecoilState } from "recoil";
+import BiosSetup from "../components/BiosSetup";
 
 interface GPUInfo {
   vendor: string;
@@ -14,6 +15,8 @@ function Booting() {
   const [showLines, setShowLines] = useState(false);
   const [autoTimer, setAutoTimer] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [nothingHappened, setNothingHappened] = useState(false);
 
   useEffect(() => {
     console.log(
@@ -149,9 +152,28 @@ function Booting() {
     setsoundState(true);
   }
 
+  // "Press <DEL> to Not enter Setup" 이라고 써 놓고 실제로는 들어가진다.
+  function openSetup() {
+    setAutoTimer(false);
+    setSetupOpen(true);
+  }
+
+  // "<ALT> + <F2> to Nothing is happening" 은 정말로 아무 일도 없다. 거의.
+  function pressNothing() {
+    setAutoTimer(false);
+    setTimeout(() => setNothingHappened(true), 1500);
+  }
+
   useEffect(() => {
+    if (setupOpen) return;
+
     const handleKeyPress = (event: KeyboardEvent) => {
       if (event.key === "Enter") enterPress();
+      else if (event.key === "Delete") openSetup();
+      else if (event.altKey && event.key === "F2") {
+        event.preventDefault();
+        pressNothing();
+      }
     };
 
     window.addEventListener("keydown", handleKeyPress);
@@ -159,7 +181,8 @@ function Booting() {
     return () => {
       window.removeEventListener("keydown", handleKeyPress);
     };
-  }, [setSystemStatus]);
+  }, [setupOpen, isMobile, setSystemStatus]);
+
 
   return (
     <section className="bootScreen">
@@ -217,15 +240,31 @@ function Booting() {
         </div>
         <div className="colBottom">
           <p className="biosLine">
-            Press <strong>&lt;DEL&gt;</strong> to Not enter Setup,{" "}
-            <strong>&lt;ALT&gt;</strong> + <strong>&lt;F2&gt;</strong> to
-            Nothing is happening.
+            Press{" "}
+            <button className="biosKey" onClick={openSetup}>
+              <strong>&lt;DEL&gt;</strong>
+            </button>{" "}
+            to Not enter Setup,{" "}
+            <button className="biosKey" onClick={pressNothing}>
+              <strong>&lt;ALT&gt;</strong> + <strong>&lt;F2&gt;</strong>
+            </button>{" "}
+            to Nothing is happening.
+            {nothingHappened && " ...really."}
           </p>
           <p className="biosLine">
             (c)GIRGIR {getDate()}-WJFMF-SHGCLWL-AKTPDY-0_0
           </p>
         </div>
       </div>
+      {setupOpen && (
+        <BiosSetup
+          onSaveExit={() => {
+            setSetupOpen(false);
+            enterPress();
+          }}
+          onExit={() => setSetupOpen(false)}
+        />
+      )}
     </section>
   );
 }

@@ -86,3 +86,8 @@
     z-index: 0;
   }
 }
+
+// 프로그램을 여는 동안 보여주는 모래시계 커서
+.DeskTopScreen.busy * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='22' viewBox='0 0 16 22' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v3h-2v3l-4 4v2l4 4v3h2v3H0v-3h2v-3l4-4v-2L2 6V3H0z'/%3E%3Cpath d='M3 3h10v2.6L8.6 10v2L13 16.4V19H3v-2.6L7.4 12v-2L3 5.6z' fill='%23fff'/%3E%3Cpath d='M5 6h6L8 9zM4 18l4-4 4 4z'/%3E%3C/svg%3E") 8 11, wait !important;
+}

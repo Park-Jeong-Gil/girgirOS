@@ -103,3 +103,158 @@
     }
   }
 }
+
+.bootScreen .colBottom button.biosKey {
+  background: none;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+  width: auto;
+  max-width: none;
+  min-height: auto;
+  min-width: auto;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+
+  &:focus { outline: none !important; }
+  &:active { box-shadow: none !important; text-shadow: none !important; }
+}
+
+// <DEL> 로 들어가는 CMOS Setup 화면
+.biosSetup {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  padding: vw(24) vw(40);
+  background: #0000aa;
+  color: #c0c0c0;
+  font-family: "Menlo", "DungGeunMo", monospace;
+  font-size: vw(17);
+  line-height: 1.5;
+
+  button {
+    background: none;
+    border: none;
+    box-shadow: none;
+    min-width: auto;
+    min-height: auto;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:focus { outline: none; }
+  }
+
+  .setupHeader {
+    padding: vw(6) 0;
+    border: vw(2) double #c0c0c0;
+    text-align: center;
+    color: #fff;
+  }
+
+  .setupMenu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: 1;
+    border: vw(2) double #c0c0c0;
+    border-top: none;
+
+    ul {
+      padding: vw(20) vw(24);
+
+      + ul { border-left: vw(2) double #c0c0c0; }
+    }
+
+    li + li { margin-top: vw(10); }
+
+    button {
+      color: #ffff55;
+      padding: 0 vw(6);
+
+      .arrow {
+        display: inline-block;
+        width: vw(20);
+        color: #fff;
+      }
+
+      &.selected {
+        background: #aa0000;
+        color: #fff;
+      }
+    }
+  }
+
+  .setupDetail {
+    flex: 1;
+    padding: vw(20) vw(24);
+    border: vw(2) double #c0c0c0;
+    border-top: none;
+
+    h2 {
+      margin-bottom: vw(16);
+      color: #fff;
+      font-size: inherit;
+      text-align: center;
+    }
+
+    .detailRow {
+      display: flex;
+      gap: vw(24);
+
+      + .detailRow { margin-top: vw(8); }
+
+      dt { width: 35%; flex-shrink: 0; }
+      dd { color: #ffff55; }
+    }
+
+    .detailBack {
+      margin-top: vw(24);
+      color: #fff;
+    }
+  }
+
+  .setupFooter {
+    padding: vw(6) vw(12);
+    border: vw(2) double #c0c0c0;
+    border-top: none;
+
+    .setupHelp {
+      color: #fff;
+      text-align: center;
+    }
+  }
+
+  .setupPopup {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-width: vw(420);
+    max-width: 80%;
+    padding: vw(20) vw(28);
+    background: #aa0000;
+    border: vw(3) double #fff;
+    color: #fff;
+    text-align: center;
+
+    .popupButtons {
+      display: flex;
+      justify-content: center;
+      gap: vw(24);
+      margin-top: vw(14);
+    }
+  }
+
+  @include mo {
+    padding: vw(12);
+    font-size: 12px;
+
+    .setupMenu { grid-template-columns: 1fr; }
+    .setupMenu ul + ul { border-left: none; }
+  }
+}

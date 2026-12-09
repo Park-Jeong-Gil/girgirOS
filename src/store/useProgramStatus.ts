@@ -29,3 +29,8 @@ export const currentAlert = atom<Alrert[]>({
   key: 'activeAlert',
   default: []
 });
+// 창이 쌓이는 순서. 마지막 요소가 가장 위에 그려진다.
+export const windowOrder = atom<string[]>({
+  key: 'windowOrder',
+  default: []
+});

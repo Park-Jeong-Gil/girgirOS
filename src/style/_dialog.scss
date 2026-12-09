@@ -1,0 +1,119 @@
+// Start 메뉴에서 여는 98 스타일 대화상자 (Run, Shut Down)
+
+.StartBar {
+  .runDialog {
+    position: fixed;
+    left: vw(4);
+    bottom: calc(vw(40) + env(safe-area-inset-bottom));
+    width: vw(400);
+    z-index: 40;
+
+    .window-body {
+      margin: vw(12) vw(10) vw(10);
+    }
+
+    .runInfo {
+      display: flex;
+      align-items: flex-start;
+      gap: vw(14);
+      margin-bottom: vw(16);
+
+      p {
+        font-size: vw(13);
+        line-height: 1.4;
+      }
+    }
+
+    .runIcon {
+      flex-shrink: 0;
+      width: vw(36);
+      height: vw(36);
+      background: url("../assets/images/common/run-icon.png") no-repeat center / contain;
+    }
+
+    .runField {
+      font-size: vw(13);
+
+      label span { text-decoration: underline; }
+      input { flex: 1; height: vw(24); font-size: vw(13); }
+    }
+
+    .runButtons {
+      display: flex;
+      justify-content: flex-end;
+      gap: vw(6);
+      margin-top: vw(16);
+
+      button { min-width: vw(80); font-size: vw(12); }
+    }
+  }
+
+  // 98 종료 화면 특유의 체크무늬로 어두워지는 배경
+  .shutDownOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: repeating-conic-gradient(rgba(0, 0, 0, 0.75) 0% 25%, transparent 0% 50%) 0 0 / 2px 2px;
+  }
+
+  .shutDownDialog {
+    width: vw(380);
+
+    .window-body {
+      margin: vw(14) vw(12) vw(12);
+    }
+
+    .shutDownBody {
+      display: flex;
+      align-items: flex-start;
+      gap: vw(16);
+    }
+
+    .shutDownIcon {
+      flex-shrink: 0;
+      width: vw(40);
+      height: vw(40);
+      background: url("../assets/images/common/shutdown-icon.png") no-repeat center / contain;
+    }
+
+    fieldset {
+      flex: 1;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+      font-size: vw(13);
+
+      legend { padding: 0; margin-bottom: vw(10); background: none; }
+      .field-row { margin-top: vw(6); }
+      label span { text-decoration: underline; }
+    }
+
+    .shutDownButtons {
+      display: flex;
+      justify-content: center;
+      gap: vw(6);
+      margin-top: vw(18);
+
+      button { min-width: vw(80); font-size: vw(12); }
+      button span { text-decoration: underline; }
+    }
+  }
+}
+
+.StartBar .runDialog,
+.StartBar .shutDownDialog {
+  .title-bar {
+    padding: 2px 3px;
+  }
+
+  .title-bar-text {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    padding-left: 2px;
+  }
+}
