@@ -152,6 +152,8 @@
         background: transparent;
         font-family: inherit;
         font-size: vw(11);
+        // 98.css 가 input 의 글자 다듬기를 끄는데, 한글 명령어(예: 채용)를 입력하면 거칠어진다.
+        -webkit-font-smoothing: auto;
 
         &::selection {
           background: #000080;

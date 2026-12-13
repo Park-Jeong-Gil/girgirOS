@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { careers } from "../constants/careerData";
 import { getCareerPeriodText, getTotalCareerText } from "../utils/careerHelper";
+import { developmentSkills, toolSkills } from "../constants/skills";
 
 interface BiosSetupProps {
   onSaveExit: () => void;
@@ -37,24 +38,12 @@ const MENU: MenuItem[] = [
   {
     title: "Integrated Peripherals",
     help: "Development Skills",
-    rows: () => [
-      ["Language", "TypeScript / JavaScript"],
-      ["Framework", "React / Next.js"],
-      ["State", "Recoil / Zustand / React Query"],
-      ["Interaction", "GSAP / WebGL / Three.js"],
-      ["Style", "SCSS / CSS3"],
-      ["Build", "Vite / Gulp / Node.js"],
-    ],
+    rows: () => developmentSkills,
   },
   {
     title: "PnP/PCI Configurations",
     help: "Design & Work Tools",
-    rows: () => [
-      ["Design", "Photoshop / Illustrator / Figma"],
-      ["3D", "Blender"],
-      ["Collaboration", "Jira / Confluence / Notion / Slack"],
-      ["VCS", "Git / Github / Gitlab"],
-    ],
+    rows: () => toolSkills,
   },
   {
     title: "Power Management Setup",

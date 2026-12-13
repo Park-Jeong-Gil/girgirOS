@@ -1,0 +1,36 @@
+// Pixelated MS Sans Serif 는 11px 비트맵을 옮긴 글꼴이라 11px 에서만 픽셀이 또렷하다.
+// 다른 크기로 쓰면 번져서 크고 두껍게 보이므로, 영문 UI 글자(창 타이틀, 툴바, 탭, 상태바)는
+// 11px 로 맞추고 반 픽셀 번짐을 막기 위해 글자 다듬기를 끈다.
+// 한글이 섞인 본문은 Pretendard 로 그려지므로 여기에 넣지 않는다.
+// 1000px 이하는 화면 비율로 줄어드는 레이아웃이라 기존 크기를 유지한다.
+// 흩어진 기존 규칙보다 우선하도록 #root 를 붙인다.
+//
+// 바탕화면 아이콘 이름(15px), 작업표시줄(15~16px), 시작 메뉴(16px)는 이 사이트가 98 보다
+// 크게 키운 영역이라, 비율을 지키기 위해 일부러 기존 크기를 유지한다. (11px 로 바꾸지 않음)
+@media (min-width: 1001px) {
+  #root {
+    // 창 타이틀에는 "프로필" 같은 한글 제목도 있어서 글자 다듬기는 그대로 둔다.
+    // (왼쪽 정렬이라 반 픽셀 번짐도 생기지 않는다)
+    .window .title-bar .title-bar-text {
+      font-size: 11px;
+    }
+
+    .toolBar .toolbarButton .btnLabelText,
+    .toolBar.addressBar > label,
+    #ieApp .status-bar .statusRight,
+    #ieApp .titleBox h4,
+    .window-body menu[role="tablist"] > li > button,
+    .window-body menu[role="tablist"] > li > span,
+    #designApp .selectWrap .tab button {
+      font-size: 11px;
+      -webkit-font-smoothing: none;
+    }
+
+    // 이미 11px 이지만 창 본문의 antialiased 를 물려받아 번지는 영문 UI.
+    // 한글 본문까지 거칠어지지 않도록 창 전체가 아니라 요소별로 끈다.
+    .toolBar.topMenu button,
+    .toolBar.addressBar #address {
+      -webkit-font-smoothing: none;
+    }
+  }
+}

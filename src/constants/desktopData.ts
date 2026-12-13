@@ -150,6 +150,26 @@ const system: { [key: string]: itemData } = {
     },
     DESCRIPTION: "바탕화면 배경과 화면 정보를 확인할 수 있습니다.",
   },
+  FIND: {
+    ID: "find",
+    NAME: "Find: All Files",
+    TYPE: "application",
+    SIZE: {
+      width: 600,
+      height: 420,
+    },
+    DESCRIPTION: "프로젝트를 이름과 내용으로 찾습니다.",
+  },
+  MSDOS: {
+    ID: "msdos",
+    NAME: "MS-DOS Prompt",
+    TYPE: "application",
+    SIZE: {
+      width: 660,
+      height: 440,
+    },
+    DESCRIPTION: "명령어로 포트폴리오를 둘러봅니다.",
+  },
 };
 
 export { programs, contact, works, recycle, system };

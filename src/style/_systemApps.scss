@@ -1,0 +1,285 @@
+// 시작 > Programs 하위 메뉴, Find 창, MS-DOS 프롬프트
+// button98 / defaultButton98 / sunken98 믹스인은 _dialog.scss 에 있다.
+
+$msdos-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M0 1h16v13H0z' fill='%23c0c0c0'/%3E%3Cpath d='M0 1h16v1H1v12H0z' fill='%23fff'/%3E%3Cpath d='M15 2h1v12H1v-1h14z' fill='%23808080'/%3E%3Cpath d='M2 3h12v9H2z'/%3E%3Cpath d='M3 5h1v1h1v1H4v1H3V7h1V6H3zM6 8h3v1H6z' fill='%23c0c0c0'/%3E%3C/svg%3E");
+
+// ---- 시작 메뉴 Programs ▶ ----------------------------------------------------
+.StartBar .startMenu button.startpPrograms {
+  &::after {
+    content: "";
+    margin-left: auto;
+    margin-right: vw(14);
+    border: vw(5) solid transparent;
+    border-left-color: currentColor;
+    border-right-width: 0;
+  }
+
+  // 하위 메뉴가 열려 있는 동안 98 처럼 선택 상태를 유지한다.
+  &.open {
+    background-color: #0000a2;
+    color: #fff;
+  }
+}
+
+// 이 사이트의 시작 메뉴는 98 보다 크게 키운 디자인이라, 하위 메뉴도 같은 비율로 맞춘다.
+.StartBar .startSubMenu {
+  min-width: vw(240);
+  font-size: vw(16);
+  -webkit-font-smoothing: auto;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: vw(12);
+    padding: vw(8) vw(32) vw(8) vw(10);
+    -webkit-font-smoothing: auto;
+  }
+
+  .subMenuIcon {
+    flex-shrink: 0;
+    width: vw(24);
+    height: vw(24);
+    background: no-repeat center / contain;
+
+    &.ie { background-image: url("../assets/images/common/internet-explorer-48x48.png"); }
+    &.msdos { background-image: $msdos-icon; }
+    &.myPc { background-image: url("../assets/images/common/my-computer-48x48.png"); }
+    &.myDoc { background-image: url("../assets/images/common/my-documents-48x48.png"); }
+    &.notepad { background-image: url("../assets/images/common/notepad-32x32.png"); }
+  }
+}
+
+// ---- 타이틀바 / 작업표시줄 아이콘 -------------------------------------------
+section.window#findApp .title-bar .title-bar-text::before,
+.StartBar .appPanelWrap .runningProgram[data-program-name="find"]:before {
+  background-image: url("../assets/images/common/find-icon.png");
+}
+
+section.window#msdosApp .title-bar .title-bar-text::before,
+.StartBar .appPanelWrap .runningProgram[data-program-name="msdos"]:before {
+  background-image: $msdos-icon;
+}
+
+// ---- Find: All Files --------------------------------------------------------
+section.window#findApp {
+  min-width: 0;
+  min-height: 0;
+}
+
+.findFiles {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: vw(10) vw(10) 0;
+  box-sizing: border-box;
+  font-size: vw(11);
+
+  span > span,
+  label > span {
+    text-decoration: underline;
+  }
+
+  // 98.css 는 u 에 border-bottom 을 쓰는데 버튼 안에서는 위치가 어긋나서 밑줄로 바꾼다.
+  button u {
+    border: none;
+    text-decoration: underline;
+  }
+
+  .findForm {
+    display: flex;
+    gap: vw(14);
+  }
+
+  // 한글을 입력할 수 있는 입력칸은 제외하고 영문 라벨/버튼만 글자 다듬기를 끈다.
+  .findFields label,
+  .lookInLabel,
+  .lookIn,
+  .findButtons button {
+    -webkit-font-smoothing: none;
+  }
+
+  .findFields {
+    flex: 1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: vw(8) vw(10);
+
+    input {
+      @include sunken98;
+      height: vw(21);
+      padding: 0 vw(4);
+      border: none;
+      font-family: "Pixelated MS Sans Serif", "Pretendard", sans-serif;
+      font-size: vw(11);
+      // 98.css 가 input 에 글자 다듬기를 끄는데, 한글을 입력하면 거칠어져서 다시 켠다.
+      -webkit-font-smoothing: auto;
+    }
+  }
+
+  .lookIn {
+    @include sunken98;
+    display: flex;
+    align-items: center;
+    gap: vw(4);
+    height: vw(21);
+    padding: 0 vw(4);
+  }
+
+  .lookInIcon {
+    width: 16px;
+    height: 16px;
+    background: url("../assets/images/common/my-documents-16x16.png") no-repeat center / contain;
+  }
+
+  .findButtons {
+    display: flex;
+    flex-direction: column;
+    gap: vw(6);
+
+    button {
+      @include button98;
+      min-width: vw(90);
+
+      // button98 은 span 전체에 밑줄을 긋는데, 여기서는 글자를 감싸는 용도라 u 만 긋는다.
+      > span {
+        text-decoration: none;
+      }
+    }
+
+    .defaultButton {
+      @include defaultButton98;
+    }
+  }
+
+  .findResults {
+    @include sunken98;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: vw(12);
+    padding: 2px;
+
+    ul {
+      flex: 1;
+      overflow-y: auto;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      // 한글 프로젝트 이름은 Pretendard 로 그려지므로 글자 다듬기를 켜 둔다.
+      font-family: "Pixelated MS Sans Serif", "Pretendard", sans-serif;
+
+      &.selected {
+        background: #000080;
+        color: #fff;
+      }
+    }
+  }
+
+  .findResultsHead,
+  .findResults li {
+    display: grid;
+    grid-template-columns: 1fr vw(150) vw(70);
+    align-items: center;
+
+    > span {
+      padding: vw(2) vw(6);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .findResultsHead {
+    -webkit-font-smoothing: none;
+
+    > span {
+      background: #c0c0c0;
+      box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080,
+        inset 2px 2px #dfdfdf;
+    }
+  }
+
+  // 프로젝트 이름은 대부분 한글이라 11px 픽셀 글꼴 대신 읽기 편한 Pretendard 로 보여준다.
+  .resultName {
+    display: flex;
+    align-items: center;
+    gap: vw(4);
+    font-family: "Pretendard", sans-serif;
+    font-size: vw(12);
+  }
+
+  .resultIcon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    background: url("../assets/images/common/html-16x16.png") no-repeat center / contain;
+  }
+
+  .status-bar {
+    margin: vw(6) 0 vw(2);
+
+    .status-bar-field {
+      font-family: "Pixelated MS Sans Serif", "Pretendard", sans-serif;
+      min-height: vw(16);
+    }
+  }
+}
+
+// ---- MS-DOS Prompt ----------------------------------------------------------
+// 98.css 는 pre 와 input[type=text] 에 흰 배경/테두리를 입히고, 이 CSS 보다 나중에
+// 불러와지므로 #root 를 붙여 우선순위를 높인다.
+#root .msDosPrompt {
+  height: 100%;
+  padding: vw(6) vw(8);
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: #000;
+  color: #c0c0c0;
+  // DungGeunMo 는 한글이 영문 두 칸 폭인 고정폭 픽셀 글꼴이라 DOS 화면과 잘 맞는다.
+  font-family: "DungGeunMo", monospace;
+  font-size: 16px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  cursor: text;
+
+  pre.msDosOutput {
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+    font: inherit;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  // 98.css 가 label 에 픽셀 글꼴을 직접 지정하므로 다시 물려받게 한다.
+  label.msDosLine {
+    display: flex;
+    align-items: baseline;
+    white-space: pre;
+    font: inherit;
+    -webkit-font-smoothing: inherit;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    caret-color: #c0c0c0;
+  }
+}

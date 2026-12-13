@@ -28,12 +28,15 @@ function Booting() {
 %c                                         |_|
 📞 010-4468-7412
 📧 wjdrlf5986@naver.com
+
+%c🤫 개발자시군요? girgir.help() 를 입력해 보세요.
 `,
       "color:#22577A",
       "color:#38A3A5",
       "color:#57CC99",
       "color:#80ED99",
-      "color:#99FFED"
+      "color:#99FFED",
+      "color:#888;font-style:italic"
     );
 
     const $bootScreen = document.querySelector(".bootScreen");

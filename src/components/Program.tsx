@@ -10,6 +10,8 @@ import NotePad from "./application/Notepad";
 import Design from "./contents/Design";
 import Website from "./contents/Website";
 import DisplayProperties from "./application/DisplayProperties";
+import FindFiles from "./application/FindFiles";
+import MsDosPrompt from "./application/MsDosPrompt";
 
 interface ProgramProps {
   name: string;
@@ -284,6 +286,8 @@ function Program({ name, programId, layer, initialSize }: ProgramProps) {
             {programId == 'website' && <Website />}
             {programId == 'design' && <Design />}
             {programId == 'display' && <DisplayProperties />}
+            {programId == 'find' && <FindFiles />}
+            {programId == 'msdos' && <MsDosPrompt />}
           </div>
         </div>
         {isMaximized === false && (

@@ -27,6 +27,12 @@ const PROGRAM_COMMANDS: Record<string, string> = {
   design: "design",
   github: "github",
   resume: "wanted",
+  cmd: "msdos",
+  "cmd.exe": "msdos",
+  command: "msdos",
+  "command.com": "msdos",
+  find: "find",
+  "control desk.cpl": "display",
 };
 
 const loadHistory = (): string[] => {
@@ -126,16 +132,6 @@ function RunDialog({ onClose, onShutDown }: RunDialogProps) {
           "runHire",
           "탁월한 선택",
           "훌륭한 결정입니다! 방금 열린 프로필 창에서 연락처를 확인해 주세요.",
-          "info"
-        );
-        return;
-      case "cmd":
-      case "command":
-      case "command.com":
-        showAlert(
-          "runCmd",
-          "MS-DOS Prompt",
-          "MS-DOS 모드는 다음 업데이트에서 만나요. 그 전까지는 이 Run 창을 터미널이라고 생각해 주세요.",
           "info"
         );
         return;
