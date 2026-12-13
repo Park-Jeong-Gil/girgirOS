@@ -8,6 +8,8 @@ import { getWallpaperBackground } from "../constants/wallpapers";
 
 import Start from "../components/Start";
 import Background from "../components/Background";
+import BlueScreen from "../components/BlueScreen";
+import ScreenSaver from "../components/ScreenSaver";
 
 function DeskTop() {
   const [soundActive] = useRecoilState(soundState)
@@ -34,6 +36,8 @@ function DeskTop() {
       >
         <Background/>
         <Start />
+        <ScreenSaver />
+        <BlueScreen />
       </div>
     </section>
   )

@@ -283,3 +283,166 @@ section.window#findApp {
     caret-color: #c0c0c0;
   }
 }
+
+// ---- 화면 보호기 ------------------------------------------------------------
+.starfield {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.screenSaver {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #000;
+}
+
+// 바탕화면 전체에 걸린 98 커서 규칙(!important)보다 우선해서 커서를 숨긴다.
+.DeskTopScreen .screenSaver,
+.DeskTopScreen .screenSaver * {
+  cursor: none !important;
+}
+
+// Display Properties 모니터 미리보기 안의 Starfield
+.displayProperties .monitorScreen .starfield {
+  position: absolute;
+  inset: 0;
+}
+
+.displayProperties .saverSection {
+  fieldset {
+    margin: 0;
+    padding: vw(10) vw(12) vw(12);
+    border: 2px groove #fff;
+    border-image: none;
+
+    legend {
+      padding: 0 vw(3);
+
+      span {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .saverRow {
+    display: flex;
+    align-items: center;
+    gap: vw(8);
+
+    + .saverRow {
+      margin-top: vw(10);
+    }
+
+    select {
+      height: vw(21);
+      font-size: vw(11);
+    }
+
+    > select:first-child {
+      flex: 1;
+    }
+
+    #saverWait {
+      width: vw(64);
+    }
+
+    button {
+      @include button98;
+
+      > span {
+        text-decoration: none;
+      }
+
+      u {
+        border: none;
+        text-decoration: underline;
+      }
+    }
+
+    label {
+      color: #000;
+      text-shadow: none;
+
+      span {
+        text-decoration: underline;
+      }
+    }
+
+    .disabled {
+      color: #808080;
+      text-shadow: 1px 1px 0 #fff;
+    }
+  }
+}
+
+// ---- 블루스크린 -------------------------------------------------------------
+.blueScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: vw(40);
+  background: #0000aa;
+  color: #fff;
+  font-family: "DungGeunMo", monospace;
+  font-size: vw(22);
+  line-height: 1.45;
+
+  .blueScreenInner {
+    max-width: vw(900);
+  }
+
+  p + p,
+  p + ul,
+  ul + p {
+    margin-top: vw(28);
+  }
+
+  .blueScreenTitle {
+    text-align: center;
+
+    span {
+      padding: 0 vw(10);
+      background: #aaa;
+      color: #0000aa;
+    }
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+
+    li {
+      position: relative;
+      padding-left: 2.5ch;
+
+      &::before {
+        content: "*";
+        position: absolute;
+        left: 0;
+      }
+
+      + li {
+        margin-top: vw(4);
+      }
+    }
+  }
+
+  .blueScreenContinue {
+    text-align: center;
+  }
+
+  .blueScreenCursor {
+    animation: blueScreenBlink 1s steps(1) infinite;
+  }
+}
+
+@keyframes blueScreenBlink {
+  50% {
+    opacity: 0;
+  }
+}

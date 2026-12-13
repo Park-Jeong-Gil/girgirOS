@@ -46,6 +46,11 @@
         box-shadow: vw(1) vw(1) 0 rgb(255, 255, 255) inset, vw(-1) vw(-1) 0 rgb(128, 128, 128) inset;
       }
 
+      // 드롭다운이 열려 있는 동안은 98 처럼 눌린 모양을 유지한다.
+      &.open{
+        box-shadow: vw(1) vw(1) 0 rgb(128, 128, 128) inset, vw(-1) vw(-1) 0 rgb(255, 255, 255) inset;
+      }
+
       span{
         text-decoration: underline;
       }

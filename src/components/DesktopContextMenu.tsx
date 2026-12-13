@@ -5,6 +5,8 @@ export interface MenuEntry {
   // label 에서 밑줄을 그을 글자 위치 (98 단축키 표시)
   accessKey?: number;
   disabled?: boolean;
+  // 더블클릭과 같은 동작인 기본 항목. 98 처럼 굵게 보여준다.
+  isDefault?: boolean;
   separatorBefore?: boolean;
   onSelect?: () => void;
 }
@@ -85,6 +87,7 @@ function DesktopContextMenu({ x, y, items, onClose }: DesktopContextMenuProps) {
         <li key={item.label} role="none" className={item.separatorBefore ? "separated" : ""}>
           <button
             role="menuitem"
+            className={item.isDefault ? "default" : undefined}
             disabled={item.disabled}
             onClick={() => {
               onClose();

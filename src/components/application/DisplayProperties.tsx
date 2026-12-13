@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRecoilState, useSetRecoilState } from "recoil";
 import {
+  SCREEN_SAVER_KEY,
+  screenSaverActiveState,
+  ScreenSaverSetting,
+  screenSaverSettingState,
   WALLPAPER_KEY,
   wallpaperState,
   WallpaperSetting,
@@ -13,8 +17,11 @@ import {
   WallpaperDisplay,
 } from "../../constants/wallpapers";
 import monitor from "../../assets/images/common/monitor.png";
+import Starfield from "../Starfield";
 
-type Tab = "background" | "settings";
+type Tab = "background" | "screensaver" | "settings";
+
+const WAIT_OPTIONS = [1, 2, 5, 10];
 
 const DISPLAY_OPTIONS: { value: WallpaperDisplay; label: string }[] = [
   { value: "center", label: "Center" },
@@ -26,12 +33,20 @@ function DisplayProperties() {
   const [applied, setApplied] = useRecoilState(wallpaperState);
   const setProgramArr = useSetRecoilState(programStatus);
   const [draft, setDraft] = useState<WallpaperSetting>(applied);
+  const [appliedSaver, setAppliedSaver] = useRecoilState(screenSaverSettingState);
+  const [saverDraft, setSaverDraft] = useState<ScreenSaverSetting>(appliedSaver);
+  const setScreenSaverActive = useSetRecoilState(screenSaverActiveState);
   const [tab, setTab] = useState<Tab>("background");
   const [previewScale, setPreviewScale] = useState(0.15);
   const screenRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
-  const isDirty = draft.id !== applied.id || draft.display !== applied.display;
+  const isDirty =
+    draft.id !== applied.id ||
+    draft.display !== applied.display ||
+    saverDraft.type !== appliedSaver.type ||
+    saverDraft.wait !== appliedSaver.wait;
+  const showSaverPreview = tab === "screensaver" && saverDraft.type !== "none";
   const hasImage = Boolean(findWallpaper(draft.id).IMAGE);
   const preview = tab === "settings" ? applied : draft;
 
@@ -69,7 +84,17 @@ function DisplayProperties() {
     localStorage.setItem(WALLPAPER_KEY, JSON.stringify(setting));
   };
 
-  const apply = () => applySetting(draft);
+  const apply = () => {
+    applySetting(draft);
+    setAppliedSaver(saverDraft);
+    localStorage.setItem(SCREEN_SAVER_KEY, JSON.stringify(saverDraft));
+  };
+
+  // 98 의 Preview 처럼 지금 고른 화면 보호기를 바로 실행한다. (마우스를 움직이면 해제)
+  const previewSaver = () => {
+    setAppliedSaver(saverDraft);
+    setScreenSaverActive(true);
+  };
 
   const handleListKeyDown = (e: React.KeyboardEvent<HTMLUListElement>) => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
@@ -84,6 +109,9 @@ function DisplayProperties() {
       <menu role="tablist">
         <li role="tab" aria-selected={tab === "background"} onClick={() => setTab("background")}>
           <button>Background</button>
+        </li>
+        <li role="tab" aria-selected={tab === "screensaver"} onClick={() => setTab("screensaver")}>
+          <button>Screen Saver</button>
         </li>
         <li role="tab" aria-selected={tab === "settings"} onClick={() => setTab("settings")}>
           <button>Settings</button>
@@ -112,8 +140,54 @@ function DisplayProperties() {
                     }
               }
             ></div>
+            {showSaverPreview && <Starfield count={60} />}
           </div>
         </div>
+
+        {tab === "screensaver" && (
+          <div className="saverSection">
+            <fieldset>
+              <legend>
+                <span>S</span>creen Saver
+              </legend>
+              <div className="saverRow">
+                <select
+                  aria-label="Screen Saver"
+                  value={saverDraft.type}
+                  onChange={(e) =>
+                    setSaverDraft((prev) => ({ ...prev, type: e.target.value as ScreenSaverSetting["type"] }))
+                  }
+                >
+                  <option value="none">(None)</option>
+                  <option value="starfield">Starfield</option>
+                </select>
+                <button type="button" disabled={saverDraft.type === "none"} onClick={previewSaver}>
+                  <span>
+                    Pre<u>v</u>iew
+                  </span>
+                </button>
+              </div>
+              <div className="saverRow">
+                <label htmlFor="saverWait" className={saverDraft.type === "none" ? "disabled" : ""}>
+                  <span>W</span>ait:
+                </label>
+                <select
+                  id="saverWait"
+                  value={saverDraft.wait}
+                  disabled={saverDraft.type === "none"}
+                  onChange={(e) => setSaverDraft((prev) => ({ ...prev, wait: Number(e.target.value) }))}
+                >
+                  {WAIT_OPTIONS.map((minutes) => (
+                    <option key={minutes} value={minutes}>
+                      {minutes}
+                    </option>
+                  ))}
+                </select>
+                <span className={saverDraft.type === "none" ? "disabled" : ""}>minutes</span>
+              </div>
+            </fieldset>
+          </div>
+        )}
 
         {tab === "background" ? (
           <div className="wallpaperSection">
@@ -171,7 +245,7 @@ function DisplayProperties() {
               </div>
             </div>
           </div>
-        ) : (
+        ) : tab === "settings" ? (
           <div className="settingsSection">
             <p className="sectionLabel">Display:</p>
             <p>Plug and Play Monitor on GirgirOS Display Adapter</p>
@@ -196,7 +270,7 @@ function DisplayProperties() {
               {window.devicePixelRatio > 1 && ` (x${window.devicePixelRatio} DPI)`}
             </p>
           </div>
-        )}
+        ) : null}
       </div>
 
       <div className="dialogButtons">

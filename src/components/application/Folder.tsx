@@ -24,7 +24,7 @@ function Folder({ id }: FolderProps) {
 
   return (
     <section className="folderContainer">
-      <TopMenu />
+      <TopMenu programId={id} variant="folder" />
       <MiddleMenu type="folder" />
       <AddressMenu type={id} />
       <div className="bodyInner">

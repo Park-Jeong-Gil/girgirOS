@@ -147,7 +147,7 @@ function Design({}: DesignProps) {
 
   return (
     <>
-      <TopMenu />
+      <TopMenu programId="design" variant="paint" />
       <div className="designContainer">
         <div className="editorWrap">
           <div className="side">

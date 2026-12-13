@@ -20,7 +20,7 @@ function NotePad({ id }: NotePadProps) {
   return (
     <div className="notePadContainer">
       <div className="toolBarWrap">
-        <TopMenu />
+        <TopMenu programId="notepad" variant="notepad" />
       </div>
         {id === 'introduction' ? (
           <textarea name="introduction" id="introduction"></textarea>

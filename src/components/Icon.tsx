@@ -1,13 +1,10 @@
-import { useEffect, useCallback, forwardRef } from "react";
-import { contact, programs, works } from "../constants/desktopData";
-import { useRecoilState } from "recoil";
-import {
-  currentAlert,
-  currentProgram,
-  programStatus,
-} from "../store/useProgramStatus";
+import { forwardRef, KeyboardEvent, MouseEvent, useCallback, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useSetRecoilState } from "recoil";
+import { blueScreenState } from "../store/useSystemStatus";
+import useDesktopActions from "../hooks/useDesktopActions";
+import DesktopContextMenu, { MenuEntry } from "./DesktopContextMenu";
 
-// forwardRef 사용을 위해 수정
 interface IconProps {
   type: string;
   id: string;
@@ -15,120 +12,145 @@ interface IconProps {
   desc: string;
 }
 
-const Icon = forwardRef<HTMLButtonElement, IconProps>(
-  ({ type, id, name, desc }, ref) => {
-    const [programArr, setProgramArr] = useRecoilState(programStatus);
-    const [, setActiveProgram] = useRecoilState(currentProgram);
-    const [, setActiveAlert] = useRecoilState(currentAlert);
+// 같은 아이콘을 이 시간 안에 이만큼 누르면 블루스크린이 뜬다.
+const CRASH_CLICKS = 10;
+const CRASH_WINDOW_MS = 3000;
 
-    const handleRunProgram = useCallback(
-      (e: Event) => {
-        const target = e.currentTarget as HTMLElement;
-        const iconNameElement = target.querySelector(".iconName");
-        const iconName = iconNameElement
-          ? iconNameElement.textContent
-          : "Unknown";
-        const programKey = target.getAttribute("id") || "";
-        const programDesc = target.getAttribute("title") || "";
+const DIRECTIONS: Record<string, [number, number]> = {
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+};
 
-        if (target.classList.contains("application")) {
-          if (
-            iconName &&
-            !programArr.some((prog) => prog.program === programKey)
-          ) {
-            const programData = Object.values(programs).find(
-              (program) => program.ID === programKey
-            );
-            const contactData = Object.values(contact).find(
-              (item) => item.ID === programKey
-            );
-            const worksData = Object.values(works).find(
-              (item) => item.ID === programKey
-            );
+const clearMultiSelection = (icon: HTMLElement) => {
+  icon
+    .closest("menu, .fileList")
+    ?.querySelectorAll(".appIcon.focused")
+    .forEach((el) => el.classList.remove("focused"));
+};
 
-            const defaultSize = { width: 840, height: 600 };
+// 바탕화면(세로 줄)과 폴더(격자) 모두에서 쓰도록, 화면상 위치로 방향키 방향의 가장 가까운 아이콘을 찾는다.
+const focusNearestIcon = (current: HTMLElement, [dx, dy]: [number, number]) => {
+  const icons = [
+    ...(current.closest("menu, .fileList")?.querySelectorAll<HTMLElement>(".appIcon") ?? []),
+  ];
+  const center = (el: HTMLElement) => {
+    const rect = el.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  };
+  const from = center(current);
 
-            const size =
-              worksData?.SIZE ||
-              contactData?.SIZE ||
-              programData?.SIZE ||
-              defaultSize;
+  let best: HTMLElement | null = null;
+  let bestScore = Infinity;
 
-            if (programData || contactData || worksData) {
-              setProgramArr((prevArr) => [
-                ...prevArr,
-                { program: programKey, name: iconName, initialSize: size },
-              ]);
+  icons.forEach((icon) => {
+    if (icon === current) return;
+    const to = center(icon);
+    const along = (to.x - from.x) * dx + (to.y - from.y) * dy;
+    if (along <= 1) return;
+    const across = Math.abs((to.x - from.x) * dy) + Math.abs((to.y - from.y) * dx);
+    const score = along + across * 2;
+    if (score < bestScore) {
+      bestScore = score;
+      best = icon;
+    }
+  });
 
-              setActiveProgram(programKey);
-            } else {
-              console.error(
-                `Program or contact data not found for key: ${programKey}`
-              );
-            }
-          }
-        } else if (target.classList.contains("alert")) {
-          setActiveAlert((prevArr) => {
-            if (prevArr.some((alert) => alert.id === programKey)) {
-              return prevArr;
-            }
-            return [
-              ...prevArr,
-              {
-                id: programKey,
-                name: iconName || "",
-                description: programDesc,
-              },
-            ];
-          });
-        } else if (target.classList.contains("link")) {
-          const contactData = Object.values(contact).find(
-            (item) => item.ID === programKey
-          );
+  if (best) {
+    clearMultiSelection(current);
+    (best as HTMLElement).focus();
+  }
+};
 
-          if (contactData && "LINK" in contactData) {
-            const link = (contactData as { LINK?: string }).LINK;
-            if (link) {
-              window.open(link, "_blank");
-            } else {
-              console.error(`Link not found for key: ${programKey}`);
-            }
-          } else {
-            console.error(`Link not found for key: ${programKey}`);
-          }
-        }
+const Icon = forwardRef<HTMLButtonElement, IconProps>(({ type, id, name, desc }, ref) => {
+  const { openProgram, showAlert } = useDesktopActions();
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const setBlueScreen = useSetRecoilState(blueScreenState);
+  const clickTimes = useRef<number[]>([]);
 
-        setActiveProgram(programKey);
+  const handleClick = () => {
+    const now = Date.now();
+    clickTimes.current = [...clickTimes.current.filter((time) => now - time < CRASH_WINDOW_MS), now];
+    if (clickTimes.current.length >= CRASH_CLICKS) {
+      clickTimes.current = [];
+      setBlueScreen(true);
+    }
+  };
 
-        const $progWindow = document.querySelector(`#${programKey}App`);
-        if ($progWindow && $progWindow.classList.contains("minimized")) {
-          $progWindow.classList.remove("minimized");
-        }
-      },
-      [programArr, setProgramArr, setActiveProgram, setActiveAlert]
-    );
+  // 휴지통 메모 같은 alert 타입은 알림창으로, 나머지는 창이나 링크로 연다.
+  const run = useCallback(() => {
+    if (type === "alert") showAlert(id, name, desc);
+    else openProgram(id);
+  }, [type, id, name, desc, openProgram, showAlert]);
 
-    useEffect(() => {
-      const appIcon = document.querySelector(`#${id}.appIcon`);
+  const showProperties = useCallback(() => {
+    showAlert(`${id}Properties`, `${name.replace(/\s+/g, " ")} Properties`, desc, "info");
+  }, [id, name, desc, showAlert]);
 
-      if (appIcon) {
-        appIcon.addEventListener("dblclick", handleRunProgram);
-      }
+  const menuItems = useMemo<MenuEntry[]>(
+    () => [
+      { label: "Open", accessKey: 0, isDefault: true, onSelect: run },
+      { label: "Properties", accessKey: 1, separatorBefore: true, onSelect: showProperties },
+    ],
+    [run, showProperties]
+  );
 
-      return () => {
-        if (appIcon) {
-          appIcon.removeEventListener("dblclick", handleRunProgram);
-        }
-      };
-    }, [handleRunProgram, id]);
+  const closeMenu = useCallback(() => setMenu(null), []);
 
-    return (
-      <button ref={ref} id={id} className={`appIcon ${type}`} title={desc}>
+  const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      run();
+      return;
+    }
+    const direction = DIRECTIONS[e.key];
+    if (!direction) return;
+    e.preventDefault();
+    focusNearestIcon(e.currentTarget, direction);
+  };
+
+  const handleMouseDown = (e: MouseEvent<HTMLButtonElement>) => {
+    // 드래그로 여러 개를 고른 상태에서 하나를 누르면 98 처럼 그 아이콘만 선택된다.
+    if (e.button === 0) clearMultiSelection(e.currentTarget);
+  };
+
+  const handleContextMenu = (e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    clearMultiSelection(e.currentTarget);
+    // 98 처럼 메뉴를 닫은 뒤에도 우클릭한 아이콘이 선택된 채로 남는다. (바탕화면을 누르면 해제)
+    e.currentTarget.classList.add("focused");
+    e.currentTarget.focus();
+    setMenu({ x: e.clientX, y: e.clientY });
+  };
+
+  // 폴더 창은 드래그용 transform 이 걸려 있어 fixed 위치가 어긋나므로 바탕화면에 그린다.
+  const menuRoot = document.querySelector(".DeskTopScreen") ?? document.body;
+
+  return (
+    <>
+      <button
+        ref={ref}
+        id={id}
+        className={`appIcon ${type}`}
+        title={desc}
+        onClick={handleClick}
+        onDoubleClick={run}
+        onKeyDown={handleKeyDown}
+        onMouseDown={handleMouseDown}
+        onContextMenu={handleContextMenu}
+      >
         <span className="iconImage"></span>
         <span className="iconName">{name}</span>
       </button>
-    );
-  }
-);
+      {menu &&
+        createPortal(
+          <DesktopContextMenu x={menu.x} y={menu.y} items={menuItems} onClose={closeMenu} />,
+          menuRoot
+        )}
+    </>
+  );
+});
 
 export default Icon;

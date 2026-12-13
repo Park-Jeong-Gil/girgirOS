@@ -96,7 +96,7 @@ function Explorer({}: ExplorerProps) {
   return (
     <div className="explorerContainer">
       <div className="toolBarWrap">
-        <TopMenu />
+        <TopMenu programId="ie" variant="explorer" onHome={toggleHome} />
         <MiddleMenu
           type='explorer'
           toggleFavorites={toggleFavorites}

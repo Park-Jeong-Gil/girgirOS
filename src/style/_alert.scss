@@ -45,6 +45,8 @@ div.alertWindow {
 
   .alertMessage p{
     margin: vw(8) 0;
+    // About 창처럼 여러 줄인 안내문의 줄바꿈을 지킨다.
+    white-space: pre-line;
     font-size: vw(16);
     // 한글이 섞인 본문은 픽셀 영문 글꼴과 섞이면 크기가 어긋나서 Pretendard 로 통일한다.
     font-family: "Pretendard", "Segoe UI", Tahoma, Verdana, sans-serif;
