@@ -13,9 +13,11 @@
   background: #c0c0c0;
   color: #000;
   font-family: inherit;
-  font-size: vw(12);
+  font-size: vw(11);
   line-height: 1;
   text-shadow: none;
+  // 전역 button 스타일이 auto 로 덮어쓰므로 여기서 다시 끈다.
+  -webkit-font-smoothing: none;
   box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080,
     inset 2px 2px #dfdfdf;
 
@@ -61,7 +63,9 @@
 .StartBar {
   .runDialog,
   .shutDownDialog {
-    font-size: vw(12);
+    font-size: vw(11);
+    // 픽셀 글꼴이 반 픽셀 위치에 놓이면 번져서 굵어 보이므로 글자 다듬기를 끈다.
+    -webkit-font-smoothing: none;
 
     .title-bar {
       padding: 3px 2px 3px 3px;
@@ -147,7 +151,7 @@
         box-shadow: none;
         background: transparent;
         font-family: inherit;
-        font-size: vw(12);
+        font-size: vw(11);
 
         &::selection {
           background: #000080;
@@ -262,7 +266,7 @@
       }
 
       label {
-        font-size: vw(12);
+        font-size: vw(11);
 
         span {
           text-decoration: underline;

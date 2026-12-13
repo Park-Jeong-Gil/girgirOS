@@ -11,7 +11,9 @@
   background: #c0c0c0;
   // .window 밖이라 98.css 글꼴을 물려받지 못하므로 직접 지정한다.
   font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
-  font-size: vw(12);
+  font-size: vw(11);
+  // 픽셀 글꼴이 반 픽셀 위치에 놓이면 번져서 굵어 보이므로 글자 다듬기를 끈다.
+  -webkit-font-smoothing: none;
   box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080,
     inset 2px 2px #fff;
 
@@ -36,6 +38,7 @@
     font-size: inherit;
     text-align: left;
     text-shadow: none;
+    -webkit-font-smoothing: none;
 
     &:not(:disabled):hover,
     &:not(:disabled):focus {
@@ -76,12 +79,13 @@ section.window#displayApp {
 }
 
 .displayProperties {
+  -webkit-font-smoothing: none;
   display: flex;
   flex-direction: column;
   height: 100%;
   padding: vw(8) vw(8) vw(10);
   box-sizing: border-box;
-  font-size: vw(12);
+  font-size: vw(11);
   line-height: 1.4;
 
   // 전역 탭 스타일(common.scss)은 프로필 탭에 맞춘 크기라 대화상자 크기로 맞춘다.
@@ -89,10 +93,12 @@ section.window#displayApp {
     flex-shrink: 0;
   }
 
+  // Pixelated MS Sans Serif 는 11px 전용 글꼴이라 다른 크기에서는 번져서 커 보인다.
   menu[role="tablist"] > li > button {
-    padding: vw(3) vw(10) vw(2);
+    -webkit-font-smoothing: none;
+    padding: vw(4) vw(12) vw(3);
     font-family: inherit;
-    font-size: vw(12);
+    font-size: vw(11);
     font-weight: 400;
     white-space: nowrap;
   }
@@ -220,7 +226,7 @@ section.window#displayApp {
       width: 100%;
       height: vw(21);
       margin-top: vw(2);
-      font-size: vw(12);
+      font-size: vw(11);
     }
   }
 
