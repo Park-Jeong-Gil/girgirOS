@@ -138,4 +138,18 @@ const recycle = {
   // },
 } as const;
 
-export { programs, contact, works, recycle };
+// 바탕화면 아이콘 없이 메뉴로만 여는 시스템 창
+const system: { [key: string]: itemData } = {
+  DISPLAY: {
+    ID: "display",
+    NAME: "Display Properties",
+    TYPE: "application",
+    SIZE: {
+      width: 404,
+      height: 432,
+    },
+    DESCRIPTION: "바탕화면 배경과 화면 정보를 확인할 수 있습니다.",
+  },
+};
+
+export { programs, contact, works, recycle, system };

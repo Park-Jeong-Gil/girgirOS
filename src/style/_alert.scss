@@ -46,7 +46,8 @@ div.alertWindow {
   .alertMessage p{
     margin: vw(8) 0;
     font-size: vw(16);
-    font-family: "W95", "Pretendard", "Segoe UI", Tahoma, Verdana, sans-serif;
+    // 한글이 섞인 본문은 픽셀 영문 글꼴과 섞이면 크기가 어긋나서 Pretendard 로 통일한다.
+    font-family: "Pretendard", "Segoe UI", Tahoma, Verdana, sans-serif;
     font-weight: 500;
     -webkit-font-smoothing: antialiased;
     text-rendering: auto;

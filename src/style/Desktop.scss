@@ -1,7 +1,7 @@
 .DeskTopScreen {
   image-rendering: crisp-edges;
   image-rendering: pixelated;
-  font-family: "W95", "Pretendard", "Segoe UI", Tahoma, Verdana, sans-serif;
+  font-family: "Pixelated MS Sans Serif", "Pretendard", "Segoe UI", Tahoma, Verdana, sans-serif;
   color: #000;
   * {
     cursor: url("data:image/gif;base64,R0lGODlhCwATAJEAAAAAAP///////wAAACH5BAEAAAIALAAAAAALABMAAAIrhI4JlhrcBAgvSlrbxPBs7mAU9IlMaV7mwo6jY2zk+Xphh8iWint1tDgUAAA7"),
@@ -55,8 +55,8 @@
     height: calc(100vh - vw(35));
     opacity: 0;
     transition: opacity 0.5s ease-out;
-    background: url("../assets/images/common/desktopBg.jpg") no-repeat center /
-      cover;
+    // 실제 배경은 Display Properties 설정값을 인라인으로 넣는다. 기본은 98 청록.
+    background: #008080;
 
     @include parent-selector(".DeskTopScreen", ".loaded") {
       opacity: 1;

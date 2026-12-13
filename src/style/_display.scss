@@ -1,0 +1,267 @@
+// 바탕화면 우클릭 메뉴 + Display Properties 창
+// button98 / defaultButton98 / sunken98 믹스인은 _dialog.scss 에 있다.
+
+.contextMenu {
+  position: fixed;
+  z-index: 50;
+  min-width: vw(160);
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  background: #c0c0c0;
+  // .window 밖이라 98.css 글꼴을 물려받지 못하므로 직접 지정한다.
+  font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+  font-size: vw(12);
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080,
+    inset 2px 2px #fff;
+
+  li.separated::before {
+    content: "";
+    display: block;
+    margin: 3px 1px;
+    border-top: 1px solid #808080;
+    border-bottom: 1px solid #fff;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    min-height: auto;
+    padding: vw(3) vw(24) vw(3) vw(20);
+    border: none;
+    background: none;
+    box-shadow: none;
+    color: #000;
+    font-family: inherit;
+    font-size: inherit;
+    text-align: left;
+    text-shadow: none;
+
+    &:not(:disabled):hover,
+    &:not(:disabled):focus {
+      background: #000080;
+      color: #fff;
+      outline: none;
+    }
+
+    &:disabled {
+      color: #808080;
+      text-shadow: 1px 1px 0 #fff;
+    }
+  }
+
+  .accessKey {
+    text-decoration: underline;
+  }
+}
+
+section.window#displayApp {
+  min-width: 0;
+  min-height: 0;
+
+  button[aria-label="Minimize"],
+  button[aria-label="Maximize"],
+  button[aria-label="Restore"],
+  .handleWrap {
+    display: none;
+  }
+
+  .title-bar .title-bar-text::before {
+    background-image: url("../assets/images/common/desktop-48x48.png");
+  }
+}
+
+.StartBar .appPanelWrap .runningProgram[data-program-name="display"]:before {
+  background-image: url("../assets/images/common/desktop-48x48.png");
+}
+
+.displayProperties {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: vw(8) vw(8) vw(10);
+  box-sizing: border-box;
+  font-size: vw(12);
+  line-height: 1.4;
+
+  // 전역 탭 스타일(common.scss)은 프로필 탭에 맞춘 크기라 대화상자 크기로 맞춘다.
+  menu[role="tablist"] > li {
+    flex-shrink: 0;
+  }
+
+  menu[role="tablist"] > li > button {
+    padding: vw(3) vw(10) vw(2);
+    font-family: inherit;
+    font-size: vw(12);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .displayPanel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: vw(14) vw(12);
+    box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080,
+      inset 2px 2px #dfdfdf;
+  }
+
+  .monitorPreview {
+    position: relative;
+    width: vw(170);
+    margin: 0 auto vw(12);
+
+    img {
+      display: block;
+      width: 100%;
+    }
+
+    // monitor.png 228x218 안의 검은 화면 영역
+    .monitorScreen {
+      position: absolute;
+      left: calc(18 / 228 * 100%);
+      top: calc(14 / 218 * 100%);
+      width: calc(192 / 228 * 100%);
+      height: calc(146 / 218 * 100%);
+      overflow: hidden;
+    }
+
+    .monitorScreenInner {
+      transform-origin: 0 0;
+    }
+  }
+
+  .sectionLabel {
+    margin-bottom: vw(2);
+
+    span {
+      text-decoration: underline;
+    }
+  }
+
+  .wallpaperRow {
+    display: flex;
+    gap: vw(10);
+    margin-top: vw(6);
+  }
+
+  .wallpaperList {
+    @include sunken98;
+    flex: 1;
+    height: vw(96);
+    margin: 0;
+    padding: 2px;
+    overflow-y: auto;
+    list-style: none;
+    outline: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: vw(4);
+      padding: 0 vw(3);
+      white-space: nowrap;
+
+      &.selected {
+        background: #000080;
+        color: #fff;
+      }
+    }
+
+    &:focus li.selected {
+      outline: 1px dotted #fff;
+      outline-offset: -1px;
+    }
+  }
+
+  .wallpaperIcon {
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+
+    &.image {
+      background: url("../assets/images/common/file.png") no-repeat center / contain;
+    }
+
+    &.pattern {
+      background: repeating-conic-gradient(#000 0 25%, #fff 0 50%) 0 0 / 4px 4px;
+      outline: 1px solid #808080;
+    }
+  }
+
+  .wallpaperSide {
+    display: flex;
+    flex-direction: column;
+    width: vw(90);
+
+    button {
+      @include button98;
+      width: 100%;
+      min-width: 0;
+    }
+
+    label {
+      margin-top: vw(14);
+      // 98.css 의 ":disabled + label" 회색 규칙이 Browse 버튼 뒤라서 걸리므로 직접 지정
+      color: #000;
+      text-shadow: none;
+
+      &.disabled {
+        color: #808080;
+        text-shadow: 1px 1px 0 #fff;
+      }
+
+      span {
+        text-decoration: underline;
+      }
+    }
+
+    select {
+      width: 100%;
+      height: vw(21);
+      margin-top: vw(2);
+      font-size: vw(12);
+    }
+  }
+
+  .settingsSection {
+    .settingsRow {
+      display: flex;
+      gap: vw(10);
+      margin-top: vw(10);
+    }
+
+    // 전역 리셋으로 98.css 테두리 두께가 0이 되므로, 홈 파인 테두리를 직접 그린다.
+    fieldset {
+      flex: 1;
+      margin: 0;
+      padding: vw(6) vw(10) vw(10);
+      border: 2px groove #fff;
+      border-image: none;
+
+      legend {
+        padding: 0 vw(3);
+      }
+    }
+
+    .settingsNote {
+      margin-top: vw(10);
+      color: #404040;
+    }
+  }
+
+  .dialogButtons {
+    display: flex;
+    justify-content: flex-end;
+    gap: vw(6);
+    margin-top: vw(10);
+
+    button {
+      @include button98;
+    }
+
+    .defaultButton {
+      @include defaultButton98;
+    }
+  }
+}

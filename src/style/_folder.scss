@@ -14,7 +14,8 @@
       padding: vw(20) 0;
       overflow: auto;
       background: url('../assets/images/common/wvleft.bmp') no-repeat #fff  0 0 / 100% auto;
-      font-family: "W95", "Pretendard", "Segoe UI", Tahoma, Verdana, sans-serif;
+      // 한글이 섞인 본문은 픽셀 영문 글꼴과 섞이면 크기가 어긋나서 Pretendard 로 통일한다.
+      font-family: "Pretendard", "Segoe UI", Tahoma, Verdana, sans-serif;
 
       .panelicon{
         display: inline-block;

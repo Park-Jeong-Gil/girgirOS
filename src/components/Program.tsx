@@ -9,6 +9,7 @@ import Profile from "./contents/Profile";
 import NotePad from "./application/Notepad";
 import Design from "./contents/Design";
 import Website from "./contents/Website";
+import DisplayProperties from "./application/DisplayProperties";
 
 interface ProgramProps {
   name: string;
@@ -282,6 +283,7 @@ function Program({ name, programId, layer, initialSize }: ProgramProps) {
             {programId == 'notepad' && <NotePad id='introduction'/>}
             {programId == 'website' && <Website />}
             {programId == 'design' && <Design />}
+            {programId == 'display' && <DisplayProperties />}
           </div>
         </div>
         {isMaximized === false && (

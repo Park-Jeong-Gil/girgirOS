@@ -3,13 +3,15 @@ import { useRecoilState } from "recoil";
 
 import "98.css";
 import startUpSound from '../assets/sounds/startup.mp3'
-import { soundState } from "../store/useSystemStatus";
+import { soundState, wallpaperState } from "../store/useSystemStatus";
+import { getWallpaperBackground } from "../constants/wallpapers";
 
 import Start from "../components/Start";
 import Background from "../components/Background";
 
 function DeskTop() {
   const [soundActive] = useRecoilState(soundState)
+  const [wallpaper] = useRecoilState(wallpaperState)
   
   useEffect(() => {
     const $DeskTopScreen = document.querySelector('.DeskTopScreen');
@@ -26,7 +28,10 @@ function DeskTop() {
   return (
     <section className="DeskTopScreen">
       <h1 className='blind'>girgir portfolio</h1>
-      <div className="screenInner">
+      <div
+        className="screenInner"
+        style={{ background: getWallpaperBackground(wallpaper.id, wallpaper.display) }}
+      >
         <Background/>
         <Start />
       </div>

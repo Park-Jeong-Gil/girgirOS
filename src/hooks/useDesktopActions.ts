@@ -7,7 +7,7 @@ import {
   windowOrder,
 } from "../store/useProgramStatus";
 import type { AlertIcon } from "../store/useProgramStatus";
-import { contact, programs, works } from "../constants/desktopData";
+import { contact, programs, system, works } from "../constants/desktopData";
 
 const DEFAULT_SIZE = { width: 840, height: 600 };
 
@@ -23,6 +23,7 @@ const findDesktopItem = (id: string): DesktopItem | undefined =>
     ...Object.values(programs),
     ...Object.values(contact),
     ...Object.values(works),
+    ...Object.values(system),
   ].find((item) => item.ID === id);
 
 function useDesktopActions() {

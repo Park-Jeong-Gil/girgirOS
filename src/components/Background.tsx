@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { useRecoilState } from "recoil";
 import {
   currentAlert,
@@ -9,6 +9,9 @@ import { programs } from "../constants/desktopData";
 import Program from "./Program";
 import Alert from "./Alert";
 import Icon from "./Icon";
+import DesktopContextMenu, { MenuEntry } from "./DesktopContextMenu";
+import useDesktopActions from "../hooks/useDesktopActions";
+import { system } from "../constants/desktopData";
 
 function Background() {
   const [programArr, setProgramArr] = useRecoilState(programStatus);
@@ -23,6 +26,39 @@ function Background() {
     Set<HTMLButtonElement | null>
   >(new Set()); // Set으로 변경
   const iconRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const { openProgram } = useDesktopActions();
+
+  const closeContextMenu = useCallback(() => setContextMenu(null), []);
+
+  // 98 의 Refresh 처럼 아이콘을 잠깐 지웠다가 다시 그린다.
+  const refreshDesktop = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => setRefreshing(false), 120);
+  }, []);
+
+  const contextMenuItems = useMemo<MenuEntry[]>(
+    () => [
+      { label: "Refresh", accessKey: 2, onSelect: refreshDesktop },
+      { label: "Paste", accessKey: 0, disabled: true, separatorBefore: true },
+      { label: "Paste Shortcut", accessKey: 6, disabled: true },
+      {
+        label: "Properties",
+        accessKey: 1,
+        separatorBefore: true,
+        onSelect: () => openProgram(system.DISPLAY.ID),
+      },
+    ],
+    [openProgram, refreshDesktop]
+  );
+
+  const handleContextMenu = (e: React.MouseEvent) => {
+    // 바탕화면 빈 곳에서만 98 메뉴를 띄운다. 창 안쪽은 브라우저 기본 동작 유지.
+    if (e.target !== e.currentTarget) return;
+    e.preventDefault();
+    setContextMenu({ x: e.clientX, y: e.clientY });
+  };
 
   useEffect(() => {
     const firstProgramTime = setTimeout(() => {
@@ -47,8 +83,8 @@ function Background() {
   }, []);
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    // 드래그를 .background에서만 시작하도록 설정
-    if (e.target !== e.currentTarget) return;
+    // 드래그를 .background에서만, 왼쪽 버튼으로만 시작하도록 설정
+    if (e.target !== e.currentTarget || e.button !== 0) return;
 
     setDragging(true);
     setStartPos({ x: e.clientX, y: e.clientY });
@@ -151,8 +187,9 @@ function Background() {
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
+      onContextMenu={handleContextMenu}
     >
-      <menu>
+      <menu style={{ visibility: refreshing ? "hidden" : undefined }}>
         {Object.keys(programs).map((key, index) => {
           const item = programs[key as keyof typeof programs];
           return (
@@ -190,6 +227,15 @@ function Background() {
       ))}
 
       {isDragging && <div className="dragBox" style={getBoxStyle()} />}
+
+      {contextMenu && (
+        <DesktopContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          items={contextMenuItems}
+          onClose={closeContextMenu}
+        />
+      )}
     </div>
   );
 }
