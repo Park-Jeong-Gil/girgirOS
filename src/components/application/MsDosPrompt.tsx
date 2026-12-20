@@ -4,7 +4,7 @@ import { programStatus } from "../../store/useProgramStatus";
 import { careers } from "../../constants/careerData";
 import { developmentSkills, toolSkills } from "../../constants/skills";
 import { getCareerPeriodText, getTotalCareerText } from "../../utils/careerHelper";
-import { sortedProjects } from "../../utils/projectHelper";
+import { getProjectYear, sortedProjects } from "../../utils/projectHelper";
 
 // ---------------------------------------------------------------------------
 // 가상 파일 시스템
@@ -81,7 +81,7 @@ const buildFileSystem = (): DirNode => {
   sortedProjects
     .filter((project) => !project.SRC.endsWith("#"))
     .forEach((project) => {
-      const year = project.DATE.split(".")[0];
+      const year = getProjectYear(project);
       const folder = (years[year] ??= { type: "dir", children: {} }) as DirNode;
       folder.children[toShortName(project.ID, used)] = {
         type: "file",

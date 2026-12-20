@@ -139,6 +139,32 @@
     }
   }
 
+  // "보기" 드롭다운. 98 파일 대화상자의 "파일 형식" 콤보박스처럼 목록 바로 위에 둔다.
+  .filterRow {
+    display: flex;
+    align-items: center;
+    gap: vw(8);
+    margin-top: vw(10);
+    margin-bottom: vw(4);
+
+    label {
+      font-size: vw(14);
+
+      span {
+        text-decoration: underline;
+      }
+    }
+
+    // 분류 이름이 한글이라 픽셀 글꼴 대신 목록과 같은 Pretendard 를 쓴다.
+    select {
+      width: vw(240);
+      height: vw(24);
+      font-family: "Pretendard", sans-serif;
+      font-size: vw(13);
+      -webkit-font-smoothing: antialiased;
+    }
+  }
+
   .listInner {
     position: relative;
     background: #fff;
@@ -177,11 +203,13 @@
         height: vw(20);
         padding: 0 vw(6);
 
+        // Date 칸은 목록의 날짜 칸(.websiteDate)과 같은 고정 폭으로 맞춘다.
         &:nth-child(1) {
-          width: 80%;
+          flex: 1;
         }
         &:nth-child(2) {
-          width: 20%;
+          flex-shrink: 0;
+          width: vw(110);
         }
       }
     }
@@ -215,9 +243,17 @@
         padding: vw(2) vw(4);
         font-style: normal;
       }
+      // 날짜 칸은 헤더의 Date 칸과 같은 폭으로 고정해, 들여쓴 하위 작업 줄과도 세로로 맞춘다.
       .websiteDate {
+        flex-shrink: 0;
         margin-left: auto;
-        width: 26%;
+        // 버튼의 오른쪽 여백만큼 당겨서 헤더의 Date 칸과 정확히 겹치게 한다.
+        margin-right: calc(#{vw(8)} * -1);
+        width: vw(110);
+        padding-left: vw(6);
+        box-sizing: border-box;
+        // button 안이라 기본이 가운데 정렬이므로, 헤더의 Date 글자와 시작점을 맞춘다.
+        text-align: left;
       }
 
       &.active {
@@ -253,7 +289,8 @@
 
   .websiteDesc {
     overflow: auto;
-    height: vw(250);
+    // "보기" 드롭다운 줄만큼 줄여서 창 전체 높이는 그대로 둔다.
+    height: vw(216);
     background: #dfdfdf;
     padding: vw(16) vw(20);
     border: vw(2) groove transparent;

@@ -6,50 +6,28 @@ export interface Project {
   DESCRIPTION: string;
   // 종료 시점. null 이면 진행중, 생략하면 DATE 를 종료 시점으로 본다
   END?: string | null;
+  // 웹사이트 창의 "보기" 드롭다운에서 거르는 분류
+  CATEGORY: ProjectCategory;
 }
 
+export type ProjectCategory = "nexon" | "personal" | "fave" | "early";
+
+// 드롭다운에 보여줄 순서와 이름
+export const projectCategories: { id: ProjectCategory; label: string }[] = [
+  { id: "nexon", label: "넥슨코리아" },
+  { id: "personal", label: "개인 작업" },
+  { id: "fave", label: "FAVE" },
+  { id: "early", label: "이전 경력 (2016~2020)" },
+];
+
 const projects: Record<string, Project> = {
-  mapleisland: {
-    ID: "mapleisland",
-    DATE: "2026.06",
-    END: "2026.07",
-    TITLE: "메이플아일랜드 애니메이션 페이지 운영",
-    SRC: "https://mapleisland.nexon.com/animation",
-    DESCRIPTION: `
-<header class="siteHeader">
-  <h3>
-    <strong class="titItem">
-      <span class="emoji">💾</span> 프로젝트 :
-    </strong>
-    메이플아일랜드 애니메이션 페이지 운영
-  </h3>
-  <p>
-    <strong class="titItem">
-      <span class="emoji">⏱️</span> 작업 기간 :
-    </strong>
-    <time dateTime="2026-06">2026년 6월</time> ~
-    <time dateTime="2026-07">2026년 7월</time>
-  </p>
-  <p class="skill">
-    <strong class="titItem">
-      <span class="emoji">🛠️</span> 사용기술 :
-    </strong>
-    React, scss, webpack, GitLab
-  </p>
-</header>
-<div class="siteDesc">
-  <p>메이플스토리의 오리지널 애니메이션 <strong>디어 마이 히어로</strong> 페이지를 운영한 프로젝트입니다.</p>
-  <p>매주 업데이트 되는 신규 굿즈에 맞춰 이미지와 콘텐츠를 업데이트하고 라이브 배포까지 진행하는 운영성 업무를 담당 했습니다.</p>
-  <p>정해진 주기 안에서 실수 없이 반복되어야 하는 작업인 만큼, 콘텐츠 교체 지점을 일정한 구조로 정리해 매주 동일한 흐름으로 배포할 수 있도록 관리 했습니다.</p>
-</div>
-    `,
-  },
   maplelog: {
     ID: "maplelog",
+    CATEGORY: "nexon",
     DATE: "2026.05",
     END: "2026.07",
     TITLE: "메이플로그(MapleLog) 리뉴얼",
-    SRC: "https://blog.maplestory.nexon.com/",
+    SRC: "https://blog.maplestory.nexon.com/#",
     DESCRIPTION: `
 <header class="siteHeader">
   <h3>
@@ -82,6 +60,7 @@ const projects: Record<string, Project> = {
   },
   liedetector: {
     ID: "liedetector",
+    CATEGORY: "nexon",
     DATE: "2026.04",
     END: null,
     TITLE: "AI 거짓말 탐지기 (Lie Detector)",
@@ -104,23 +83,24 @@ const projects: Record<string, Project> = {
     <strong class="titItem">
       <span class="emoji">🛠️</span> 사용기술 :
     </strong>
-    Next.js, TypeScript, scss, GitLab, k6
+    Next.js, TypeScript, scss, CloudFront, Sentry, GitLab, k6
   </p>
 </header>
 <div class="siteDesc">
   <p>게임 중 이상 유저와 봇, 매크로가 감지되면 발동하는 <strong>AI 거짓말 탐지기</strong> 서비스의 프론트엔드를 담당하고 있습니다.</p>
-  <p>이미 운영 중인 서비스에 중간 투입된 만큼 인프라 구조와 개발 플로우를 파악하는 것에서 시작해, 신규 게임으로의 추가 도입과 신규 문제 유형 개발을 진행 했습니다.</p>
-  <p>SSR hydrate 실패로 발생하는 타임아웃 이슈는 CloudFront 로그와 next.config.ts 설정, 청크 로딩 과정을 차례로 분석하며 근본 원인까지 추적하는 심층 디버깅으로 해결 했습니다.</p>
-  <p>최근에는 k6를 활용해 프론트 인프라 부하 테스트를 진행하며 pod 당 처리 가능한 RPS를 산정 했습니다.</p>
+  <p>이미 운영 중인 서비스에 중간 투입되었기 때문에 처음엔 인프라 구조와 개발 플로우를 파악하는 데 집중 했습니다. 그러다 마주한 첫 과제가 원인을 알 수 없던 타임아웃 이슈였는데, CloudFront 로그와 청크 로딩 과정을 하나씩 따라가다 SSR hydrate 실패가 원인이라는 걸 찾아내 해결 했습니다. 이어서 k6로 부하 테스트를 진행해 프론트 인프라가 감당할 수 있는 요청량도 산정 했습니다.</p>
+  <p>그 뒤로는 렌더링 방식 자체를 <strong>SSR에서 CSR로 전환하는 마이그레이션</strong>을 맡고 있습니다. 이미 여러 게임에서 쓰이는 서비스라 무엇보다 기존과 똑같이 동작하는 것이 중요했기 때문에, 인프라와 백엔드가 함께 볼 로드맵과 체크리스트를 먼저 만들고 별도 테스트 환경에서 전환을 진행 했습니다.</p>
+  <p>새로운 게임에 탐지기를 붙이는 작업도 계속 이어지고 있습니다. 모바일 웹뷰 화면을 대응하기도 하고, 해외 서비스에서는 영어와 스페인어를 지원하면서 기존 폰트에 없던 악센트 문자까지 다시 서브셋 하는 등 게임마다 다른 조건을 맞춰 가고 있습니다.</p>
 </div>
     `,
   },
   mapleevent: {
     ID: "mapleevent",
+    CATEGORY: "nexon",
     DATE: "2026.04",
-    END: "2026.07",
+    END: null,
     TITLE: "메이플스토리 이벤트 페이지 제작 및 운영",
-    SRC: "https://maplestory.nexon.com/promotion/event/2026/20260416/event01",
+    SRC: "https://maplestory.nexon.com/promotion/event/2026/20260416/event01#",
     DESCRIPTION: `
 <header class="siteHeader">
   <h3>
@@ -133,32 +113,39 @@ const projects: Record<string, Project> = {
     <strong class="titItem">
       <span class="emoji">⏱️</span> 작업 기간 :
     </strong>
-    <time dateTime="2026-04">2026년 4월</time> ~
-    <time dateTime="2026-07">2026년 7월</time>
+    <time dateTime="2026-04">2026년 4월</time> ~ 진행중
   </p>
   <p class="skill">
     <strong class="titItem">
       <span class="emoji">🛠️</span> 사용기술 :
     </strong>
-    Next.js, TypeScript, scss, Figma, GitLab
+    React.js, Next.js, TypeScript, scss, Figma, GitLab
   </p>
 </header>
 <div class="siteDesc">
-  <p>메이플스토리와 메이플M 등 국내 서비스의 이벤트 페이지(0416, 0618, 0723, 0730 등)를 정기적으로 제작하고 배포하는 프로덕션 업무입니다.</p>
-  <p>PC와 Mobile 화면에 맞춘 개발부터 라이브 배포까지 이벤트 페이지 운영 사이클 전반을 담당 했으며, 인터랙션 요소가 많은 화려한 페이지를 정해진 오픈 일정에 맞춰 안정적으로 내보내는 것이 가장 중요한 과제였습니다.</p>
+  <p>메이플스토리와 메이플M의 업데이트와 시즌 이벤트에 맞춰 이벤트 페이지를 PC와 Mobile로 제작하고, 라이브까지 배포하는 업무입니다.</p>
+  <p>이벤트 페이지는 게임 업데이트와 함께 오픈 날짜가 정해져 있어서 하루도 미룰 수가 없습니다. 그래서 인터랙션 요소가 많은 화려한 페이지를 정해진 일정 안에 안정적으로 내보내는 것을 가장 중요하게 생각하며, 블루 아카이브 콜라보와 메이플M 10주년, 넥슨 어린이 재활병원 10주년 캠페인처럼 성격이 전혀 다른 페이지들을 꾸준히 만들어 왔습니다.</p>
+  <p>최근에는 길드 아레나 이벤트에서 화면 작업에 앞서 설계 문서와 API 요청서를 직접 작성하며, 백엔드와 데이터 구조부터 함께 맞춰 나가고 있습니다.</p>
   <p>
     다른 작업물은 아래에서 확인하실 수 있습니다.<br />
-    <a href="https://maplestory.nexon.com/promotion/event/2026/20260618/event02" target="_blank">메이플스토리 0618 이벤트</a><br />
-    <a href="https://maplestorym.nexon.com/event/2026/0716_reboost" target="_blank">메이플M 리부스트 이벤트</a>
+    <a href="https://maplestory.nexon.com/promotion/event/2026/20261217/event04" target="_blank">메이플스토리 챌린저스 길드 아레나</a><br />
+    <a href="https://maplestory.nexon.com/promotion/event/2026/20261203/event01" target="_blank">메이플스토리 손자국 메달 캠페인</a><br />
+    <a href="https://maplestorym.nexon.com/event/2026/1203_hospital" target="_blank">메이플M 손자국 메달 캠페인</a><br />
+    <a href="https://maplestory.nexon.com/promotion/event/2026/20261119/event02" target="_blank">메이플스토리 블루 아카이브 콜라보</a><br />
+    <a href="https://maplestorym.nexon.com/event/2026/1013_10th" target="_blank">메이플M 10주년 기념 페이지</a><br />
+    <a href="https://maplestory.nexon.com/promotion/event/2026/20260917/event02" target="_blank">메이플스토리 아르고 호의 방문객</a><br />
+    <a href="https://maplestorym.nexon.com/event/2026/0716_reboost" target="_blank">메이플M 리부스트 이벤트</a><br />
+    <a href="https://maplestory.nexon.com/promotion/event/2026/20260618/event02" target="_blank">메이플스토리 운명의 인도자 메이린</a>
   </p>
 </div>
     `,
   },
-  figmatocode: {
-    ID: "figmatocode",
-    DATE: "2026.04",
-    END: null,
-    TITLE: "업무 효율화 (Figma → 코드 자동화)",
+  leaderboard: {
+    ID: "leaderboard",
+    CATEGORY: "nexon",
+    DATE: "2026.09",
+    END: "2026.10",
+    TITLE: "메이플M 쇼케이스 보스 한마당 리더보드",
     SRC: "#",
     DESCRIPTION: `
 <header class="siteHeader">
@@ -166,7 +153,116 @@ const projects: Record<string, Project> = {
     <strong class="titItem">
       <span class="emoji">💾</span> 프로젝트 :
     </strong>
-    업무 효율화 (Figma → 코드 자동화 테스트)
+    메이플스토리M 쇼케이스 보스 한마당 리더보드 개발
+  </h3>
+  <p>
+    <strong class="titItem">
+      <span class="emoji">⏱️</span> 작업 기간 :
+    </strong>
+    <time dateTime="2026-09">2026년 9월</time> ~
+    <time dateTime="2026-10">2026년 10월</time>
+  </p>
+  <p class="skill">
+    <strong class="titItem">
+      <span class="emoji">🛠️</span> 사용기술 :
+    </strong>
+    Next.js, TypeScript, scss, WebSocket
+  </p>
+</header>
+<div class="siteDesc">
+  <p>강남 메이플 아지트에서 열린 메이플스토리M 쇼케이스의 <strong>보스 한마당</strong> 이벤트 리더보드 페이지 입니다.</p>
+  <p>일반적인 이벤트 페이지와 달리, 유저 한 명 한 명의 화면이 아니라 오프라인 행사장의 대형 화면을 위해 만든 페이지 였습니다. 현장에서 유저들이 보스를 클리어하면 그 기록이 웹소켓으로 실시간 전달되고, 브라우저에서 바로 순위가 갱신되어 보스별 1위부터 5위까지 보여지는 방식 입니다.</p>
+  <p>행사 당일엔 다시 기회가 없는 페이지라 엣지 케이스를 미리 정리하고, 테스트용 더미 페이지를 만들어 게임팀과 함께 QA를 진행 했습니다. 진행자가 행사 중에 쓸 수 있는 스톱워치와 초기화 버튼도 함께 만들었습니다.</p>
+  <p>화면은 너무 화려하지 않은 모션으로 1위를 강조하고 보스마다 대표 컬러를 입혀, 멀리서도 순위가 한눈에 들어오도록 신경 썼습니다. 행사 당일엔 현장에서 직접 모니터링하며, 제가 만든 화면 앞에서 유저들이 기록을 겨루는 모습을 지켜볼 수 있었습니다.</p>
+</div>
+    `,
+  },
+  mapleisland: {
+    ID: "mapleisland",
+    CATEGORY: "nexon",
+    DATE: "2026.06",
+    END: "2026.07",
+    TITLE: "메이플아일랜드 애니메이션 페이지 운영",
+    SRC: "https://mapleisland.nexon.com/animation#",
+    DESCRIPTION: `
+<header class="siteHeader">
+  <h3>
+    <strong class="titItem">
+      <span class="emoji">💾</span> 프로젝트 :
+    </strong>
+    메이플아일랜드 애니메이션 페이지 운영
+  </h3>
+  <p>
+    <strong class="titItem">
+      <span class="emoji">⏱️</span> 작업 기간 :
+    </strong>
+    <time dateTime="2026-06">2026년 6월</time> ~
+    <time dateTime="2026-07">2026년 7월</time>
+  </p>
+  <p class="skill">
+    <strong class="titItem">
+      <span class="emoji">🛠️</span> 사용기술 :
+    </strong>
+    React, scss, webpack, GitLab
+  </p>
+</header>
+<div class="siteDesc">
+  <p>메이플스토리의 오리지널 애니메이션 <strong>디어 마이 히어로</strong> 페이지를 운영한 프로젝트입니다.</p>
+  <p>매주 업데이트 되는 신규 굿즈에 맞춰 이미지와 콘텐츠를 업데이트하고 라이브 배포까지 진행하는 운영성 업무를 담당 했습니다.</p>
+  <p>정해진 주기 안에서 실수 없이 반복되어야 하는 작업인 만큼, 콘텐츠 교체 지점을 일정한 구조로 정리해 매주 동일한 흐름으로 배포할 수 있도록 관리 했습니다.</p>
+</div>
+    `,
+  },
+  figmatocode: {
+    ID: "figmatocode",
+    CATEGORY: "nexon",
+    DATE: "2026.08",
+    END: null,
+    TITLE: "Figma 게시판 제너레이터 플러그인",
+    SRC: "#",
+    DESCRIPTION: `
+<header class="siteHeader">
+  <h3>
+    <strong class="titItem">
+      <span class="emoji">💾</span> 프로젝트 :
+    </strong>
+    공식 홈페이지 게시판 검색 개선 및 Figma 플러그인 개발
+  </h3>
+  <p>
+    <strong class="titItem">
+      <span class="emoji">⏱️</span> 작업 기간 :
+    </strong>
+    <time dateTime="2026-08">2026년 8월</time> ~ 진행중
+  </p>
+  <p class="skill">
+    <strong class="titItem">
+      <span class="emoji">🛠️</span> 사용기술 :
+    </strong>
+    Figma Plugin API, TypeScript, HTML, Figma
+  </p>
+</header>
+<div class="siteDesc">
+  <p>메이플스토리 공식 홈페이지의 캐시샵과 이벤트 게시판은 통 이미지로 만들어지는 경우가 많습니다. 보기에는 화려하지만, 정작 유저가 아이템 이름을 검색하면 아무것도 찾을 수 없는 구조였습니다.</p>
+  <p>이미지 안의 글자가 검색되게 하려면 게시판마다 검색용 텍스트를 따로 넣어야 하는데, 매번 손으로 넣는 방식은 오래 유지될 수 없다고 생각했습니다. 그래서 디자이너가 시안에서 키워드만 지정하면 검색용 텍스트가 포함된 게시판 코드가 바로 만들어지는 <strong>Figma 플러그인</strong>을 직접 만들었습니다.</p>
+  <p>디자인팀이 실제로 써 보면서 준 피드백이 가장 큰 도움이 됐습니다. 복사해 온 글자에 숨어 있던 보이지 않는 특수 문자 때문에 검색이 안 되던 문제나 이미지가 잘못 추출되던 문제를 하나씩 고쳤고, 링크와 배경 높이를 자동으로 검사하는 기능까지 더해 개선 버전과 사용 가이드를 배포 했습니다.</p>
+  <p>지금도 게시판 제작 업무에서 쓰이고 있어서, 피드백이 올 때마다 조금씩 다듬어 가고 있습니다.</p>
+</div>
+    `,
+  },
+  workautomation: {
+    ID: "workautomation",
+    CATEGORY: "nexon",
+    DATE: "2026.04",
+    END: null,
+    TITLE: "AI 업무 자동화 R&D",
+    SRC: "#",
+    DESCRIPTION: `
+<header class="siteHeader">
+  <h3>
+    <strong class="titItem">
+      <span class="emoji">💾</span> 프로젝트 :
+    </strong>
+    AI 업무 자동화 R&D
   </h3>
   <p>
     <strong class="titItem">
@@ -178,54 +274,28 @@ const projects: Record<string, Project> = {
     <strong class="titItem">
       <span class="emoji">🛠️</span> 사용기술 :
     </strong>
-    Figma, Claude(MCP), React, CSS Modules
+    Claude Code, Claude(MCP), Notion API, Notion AI, n8n, Slack, Figma
   </p>
 </header>
 <div class="siteDesc">
-  <p>Figma 시안을 Claude로 변환해 코드를 자동으로 추출하는 파이프라인을 실험한 프로젝트입니다.</p>
-  <p>처음부터 모든 화면을 자동화하기보다, 반복적이고 패턴화하기 쉬운 구조부터 접근해 시안이 코드로 얼마나 정확하게 옮겨지는지를 검증해 나갔습니다.</p>
-  <p>변환 품질을 끌어올리기 위해 SKILL.md 작성과 레이어 네이밍 컨벤션 정리를 함께 진행 했으며, 결국 시안 자체가 규칙적으로 그려져야 자동화의 정확도가 올라간다는 점을 확인할 수 있었습니다.</p>
-  <p>현재는 피그마 플러그인 형태의 코드 제너레이터로 발전시켜 디자인팀에 공유하고, 실제 업무에서 활용하고 있습니다.</p>
-</div>
-    `,
-  },
-  workautomation: {
-    ID: "workautomation",
-    DATE: "2026.04",
-    END: "2026.07",
-    TITLE: "업무 자동화 & 생산성 도구 구축",
-    SRC: "#",
-    DESCRIPTION: `
-<header class="siteHeader">
-  <h3>
-    <strong class="titItem">
-      <span class="emoji">💾</span> 프로젝트 :
-    </strong>
-    업무 자동화 & 생산성 도구 구축
-  </h3>
-  <p>
-    <strong class="titItem">
-      <span class="emoji">⏱️</span> 작업 기간 :
-    </strong>
-    <time dateTime="2026-04">2026년 4월</time> ~
-    <time dateTime="2026-07">2026년 7월</time>
-  </p>
-  <p class="skill">
-    <strong class="titItem">
-      <span class="emoji">🛠️</span> 사용기술 :
-    </strong>
-    Notion API, n8n, Slack, Claude(MCP)
-  </p>
-</header>
-<div class="siteDesc">
-  <p>반복적으로 발생하는 업무를 도구로 대신하기 위해 사내 자동화 환경을 구축한 프로젝트입니다.</p>
-  <p>Notion API를 활용해 주간 업무 보고서가 자동으로 작성되도록 만들고, n8n을 기반으로 업무 플로우를 자동화 했으며, Slack과 Notion을 연동해 흩어져 있던 기록이 한 곳에 모이도록 정리 했습니다.</p>
-  <p>Claude MCP 앱 세팅을 진행하면서 사내에 Claude 활용 가이드를 작성·공유해, 팀 전체의 AI 도구 활용도를 높이는 역할도 함께 맡았습니다.</p>
+  <p>팀의 반복 업무와 제작 과정을 AI로 덜어 낼 방법을 찾는 R&D 입니다.</p>
+  <h4>이벤트 페이지 작업 스킬화</h4>
+  <p>이벤트 페이지는 프론트 업무 중 가장 반복적인 작업이지만, 게임 사이트 특성상 화면 대부분이 디자인 폰트로 되어 있어 모든 요소를 이미지로 잘라 내고 하나하나 코딩으로 화면을 만들어야 했습니다.</p>
+  <p>처음엔 Figma 시안을 Claude로 코드로 바꿔 보는 실험을 했는데, SKILL.md와 레이어 네이밍 컨벤션을 다듬으며 테스트해 보니 정확도를 좌우하는 건 AI가 아니라 시안이 얼마나 규칙적으로 그려졌는가였습니다. 그래서 시안을 통째로 AI에 맡기기보다 그동안의 작업 패턴을 분석해 Claude 스킬로 만들고, 작업 워크플로우를 가이드로 정리해 팀에 공유 했습니다. 결과적으로 Claude와 함께 이벤트 페이지 작업을 훨씬 효율적으로 진행할 수 있게 됐습니다.</p>
+  <h4>기획 와이어프레임 자동화</h4>
+  <p>지금은 한 단계 더 앞에서, PPT 기획서를 Figma 와이어프레임으로 바꿔 주는 Claude 스킬을 만들고 있습니다. 기획서에 주석이 너무 많거나 넓은 영역을 모호하게 가리키면 결과가 흐트러진다는 걸 확인하고, 기획서를 번호와 표로 정리하는 방식과 사람이 직접 고치는 단계를 함께 두는 방향으로 개선하고 있습니다.</p>
+  <h4>담당자 자동 추천</h4>
+  <p>프로젝트 담당자를 정하려면 팀원마다 일정과 진행 중인 업무를 일일이 확인해야 했습니다. 지금은 Notion에 프로젝트를 만들면 Notion AI가 목표를 읽고 난이도를 제안하고, 추천을 요청하면 n8n이 난이도와 기간 겹침, 진행 상태를 바탕으로 팀원별 여유를 계산해 담당자 후보를 기록해 줍니다. 최종 선택은 관리자의 몫으로 남겨 두어, 판단은 사람이 하고 계산만 자동화했습니다.</p>
+  <h4>주간 업무와 알림 자동화</h4>
+  <p>매주 팀의 주간 업무 페이지와 보고서 취합본이 자동으로 만들어지게 했고, Figma에서 멘션 댓글이 달리면 Slack으로 바로 알림이 가도록 연결해 디자이너와 개발자가 댓글을 놓치지 않도록 했습니다.</p>
+  <h4>문서화와 공유</h4>
+  <p>만든 워크플로우는 히스토리와 입력 규칙까지 문서로 남기고, 사내 Claude 활용 가이드를 작성해 공유하며 팀 누구나 이어서 쓸 수 있도록 하고 있습니다.</p>
 </div>
     `,
   },
   taptapburger: {
     ID: "taptapburger",
+    CATEGORY: "personal",
     DATE: "2026.02",
     TITLE: "Tap Tap Burger",
     SRC: "https://tabtab-burger.vercel.app/",
@@ -262,6 +332,7 @@ const projects: Record<string, Project> = {
   },
   ddatge: {
     ID: "ddatge",
+    CATEGORY: "personal",
     DATE: "2026.02",
     TITLE: "DDatge Survival",
     SRC: "https://ddatge-survival.vercel.app/",
@@ -296,6 +367,7 @@ const projects: Record<string, Project> = {
   },
   goatBackHome: {
     ID: "goatBackHome",
+    CATEGORY: "personal",
     DATE: "2026.01",
     TITLE: "Goat Back Home",
     SRC: "https://goat-back-home.vercel.app/",
@@ -330,6 +402,7 @@ const projects: Record<string, Project> = {
   },
   rhythmtube: {
     ID: "rhythmtube",
+    CATEGORY: "personal",
     DATE: "2025.08",
     TITLE: "Rhythm Tube",
     SRC: "https://rhythmtube.vercel.app/",
@@ -366,8 +439,9 @@ const projects: Record<string, Project> = {
   },
   gesesis: {
     ID: "gesesis",
+    CATEGORY: "fave",
     DATE: "2025.06",
-    TITLE: "Gesesis brand Home Renewal",
+    TITLE: "Genesis brand Home Renewal",
     SRC: "#",
     DESCRIPTION: `
 <header class="siteHeader">
@@ -401,6 +475,7 @@ const projects: Record<string, Project> = {
   },
   cosmofy: {
     ID: "cosmofy",
+    CATEGORY: "personal",
     DATE: "2025.03",
     TITLE: "Cosmofy App",
     SRC: "https://cosmofy.app/",
@@ -436,6 +511,7 @@ const projects: Record<string, Project> = {
   },
   KG: {
     ID: "kg",
+    CATEGORY: "fave",
     DATE: "2024.04",
     TITLE: "KG Mobility",
     SRC: "https://girgir.synology.me/dev/KG-Mobility/",
@@ -445,7 +521,7 @@ const projects: Record<string, Project> = {
           <strong class="titItem">
             <span class="emoji">💾</span> 프로젝트 :
           </strong>
-          KG Mobolity 3D 상세 페이지
+          KG Mobility 3D 상세 페이지
         </h3>
         <p>
           <strong class="titItem">
@@ -462,7 +538,7 @@ const projects: Record<string, Project> = {
         </p>
       </header>
       <div class="siteDesc">
-        <p><strong>KG Mobolity</strong> 홈페이지의 리뉴얼 프로젝트를 위해 개발하게 된 제안용(PC only) 웹페이지 입니다. </p>
+        <p><strong>KG Mobility</strong> 홈페이지의 리뉴얼 프로젝트를 위해 개발하게 된 제안용(PC only) 웹페이지 입니다. </p>
         <p>컨셉은 <strong>'풀 3D로 차량을 보면서 심리스하게 정보를 전달하는 상세 페이지.'</strong> 이며, 페이지 내에서 사용자가 실시간으로 차체의 색상을 바꾸거나 휠 컬러를 바꾸는 경험을 할 수 있는 것이 특징 입니다.</p>
         <p>3D로 차량이 등장하는 모든 부분을 담당하여 개발 했습니다. 프로젝트 제안용이라 작업 할 수 있는 기간이 짧았고, 디자인에서는 3D로 어떻게 표현이 되는지 알 수 없었기 때문에 제가 실제 코란도 페이지의 내용을 토대로 직접 카메라 동선과 스토리보드를 만들어 공유하고, 디자인을 작업하는 동안 개발을 병행하여 작업 기간을 최대한 단축하는 방향으로 빠듯하게 작업을 진행 했습니다.</p>
         <p>블렌더를 통해 카메라 동선을 만들어서 스크롤 애니메이션을 적용하고, three.js를 통해 차량 모델을 컨트롤 했습니다. </p>
@@ -471,9 +547,10 @@ const projects: Record<string, Project> = {
   },
   WINE: {
     ID: "weeklywine",
+    CATEGORY: "fave",
     DATE: "2023.10",
     TITLE: "Weekly wine",
-    SRC: "https://www.weeklywine.co.kr/",
+    SRC: "#",
     DESCRIPTION: `
       <header class="siteHeader">
         <h3>
@@ -511,6 +588,7 @@ const projects: Record<string, Project> = {
   },
   EASTPOLE: {
     ID: "eastpole",
+    CATEGORY: "fave",
     DATE: "2023.07",
     TITLE: "직방 모바일 모델하우스 (롯데캐슬 이스트폴)",
     SRC: "https://girgir.synology.me/dev/lotte-eastpole/zigbang/",
@@ -546,43 +624,9 @@ const projects: Record<string, Project> = {
       </div>
     `,
   },
-  SPACEHUB: {
-    ID: "spacehub",
-    DATE: "2023.05",
-    TITLE: "Hanwha Spacehub",
-    SRC: "https://www.hanwhaspacehub.com/media-room/",
-    DESCRIPTION: `
-      <header class="siteHeader">
-        <h3>
-          <strong class="titItem">
-            <span class="emoji">💾</span> 프로젝트 :
-          </strong>
-          한화 스페이스 허브
-        </h3>
-        <p>
-          <strong class="titItem">
-            <span class="emoji">⏱️</span> 작업 기간 :
-          </strong>
-          <time dateTime="2023-03">2023년 3월</time> ~
-          <time dateTime="2023-05">2023년 5월</time>
-        </p>
-        <p class="skill">
-          <strong class="titItem">
-            <span class="emoji">🛠️</span> 사용기술 :
-          </strong>
-          HTML, CSS, scss, Javascript, Vite, ejs
-        </p>
-      </header>
-      <div class="siteDesc">
-        <p>한화 그룹의<strong>스페이스 허브</strong> 웹사이트 입니다.</p>
-        <p>인터랙션이 많이 들어가는 것으로 기획되어 많은 부분을 참여하려 했으나, 이스트폴 1차 오픈 시기와 작업 기간이 겹치는 바람에 비교적 비중이 적은 게시판 리스트 페이지를 담당하게 되었습니다.</p>
-        <p>하지만 단순한 게시판 형태여도 페이지 전체 컨셉에 맞춰 생동감을 최대한 주기 위해 고민 했으며, 'intersection observer'를 활용하여 스크롤에 따라 각 썸네일 영역의 속도를 다르게 주고 마우스 호버 위치에 따라 3D 처럼 기울이며 움직이도록 작업 했습니다.</p>
-        <p>게시판 작업은 vite ejs와 json파일을 활용하여 벡엔드 작업이 붙기 전에도 최대한 데이터를 통해 게시글과 상세 페이지가 생성 되도록 고려하여 작업 했습니다.</p>
-      </div>
-    `,
-  },
   UBORA: {
     ID: "ubora",
+    CATEGORY: "fave",
     DATE: "2023.04",
     TITLE: "직방 모바일 모델하우스 (천안 유보라)",
     SRC: "https://girgir.synology.me/dev/ubora-cheonan/zigbang/",
@@ -616,8 +660,45 @@ const projects: Record<string, Project> = {
       </div>
     `,
   },
+  SPACEHUB: {
+    ID: "spacehub",
+    CATEGORY: "fave",
+    DATE: "2023.05",
+    TITLE: "Hanwha Spacehub",
+    SRC: "https://www.hanwhaspacehub.com/media-room/",
+    DESCRIPTION: `
+      <header class="siteHeader">
+        <h3>
+          <strong class="titItem">
+            <span class="emoji">💾</span> 프로젝트 :
+          </strong>
+          한화 스페이스 허브
+        </h3>
+        <p>
+          <strong class="titItem">
+            <span class="emoji">⏱️</span> 작업 기간 :
+          </strong>
+          <time dateTime="2023-03">2023년 3월</time> ~
+          <time dateTime="2023-05">2023년 5월</time>
+        </p>
+        <p class="skill">
+          <strong class="titItem">
+            <span class="emoji">🛠️</span> 사용기술 :
+          </strong>
+          HTML, CSS, scss, Javascript, Vite, ejs
+        </p>
+      </header>
+      <div class="siteDesc">
+        <p>한화 그룹의<strong>스페이스 허브</strong> 웹사이트 입니다.</p>
+        <p>인터랙션이 많이 들어가는 것으로 기획되어 많은 부분을 참여하려 했으나, 이스트폴 1차 오픈 시기와 작업 기간이 겹치는 바람에 비교적 비중이 적은 게시판 리스트 페이지를 담당하게 되었습니다.</p>
+        <p>하지만 단순한 게시판 형태여도 페이지 전체 컨셉에 맞춰 생동감을 최대한 주기 위해 고민 했으며, 'intersection observer'를 활용하여 스크롤에 따라 각 썸네일 영역의 속도를 다르게 주고 마우스 호버 위치에 따라 3D 처럼 기울이며 움직이도록 작업 했습니다.</p>
+        <p>게시판 작업은 vite ejs와 json파일을 활용하여 벡엔드 작업이 붙기 전에도 최대한 데이터를 통해 게시글과 상세 페이지가 생성 되도록 고려하여 작업 했습니다.</p>
+      </div>
+    `,
+  },
   SEMICONDUCTOR: {
     ID: "semiconductor",
+    CATEGORY: "fave",
     DATE: "2023.02",
     TITLE: "samsung semiconductor 삼성 반도체 ",
     SRC: "https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp2/#",
@@ -666,6 +747,7 @@ const projects: Record<string, Project> = {
   },
   GALAXY_Z_FLIP4: {
     ID: "z-flip4",
+    CATEGORY: "fave",
     DATE: "2022.08",
     TITLE: "Galaxy Z Flip4",
     SRC: "https://girgir.synology.me/global/galaxy/galaxy-z-flip4/",
@@ -700,43 +782,9 @@ const projects: Record<string, Project> = {
       </div>
     `,
   },
-  FAVE: {
-    ID: "fave",
-    DATE: "2022.06",
-    TITLE: "FAVE 3D 웹사이트",
-    SRC: "https://fave.kr/",
-    DESCRIPTION: `
-      <header class="siteHeader">
-        <h3>
-          <strong class="titItem">
-            <span class="emoji">💾</span> 프로젝트 :
-          </strong>
-          fave 홈페이지 개발
-        </h3>
-        <p>
-          <strong class="titItem">
-            <span class="emoji">⏱️</span> 작업 기간 :
-          </strong>
-          <time dateTime="2022-03">2022년 3월</time> ~
-          <time dateTime="2022-06">2022년 6월</time>
-        </p>
-        <p class="skill">
-          <strong class="titItem">
-            <span class="emoji">🛠️</span> 사용기술 :
-          </strong>
-          HTML, CSS, scss, Javascript, Gulp, ejs, three.js
-        </p>
-      </header>
-      <div class="siteDesc">
-        <p>인터랙션을 전문적으로 연구하고 개발하는 웹에이전시 <strong>fave</strong> 홈페이지 입니다.</p>
-        <p>기획자, 디자이너 없이 순수 개발자들만 모여서 진행했던 프로젝트 입니다. 때문에 여러 레퍼런스를 모아 아이디어 회의를 하며 페이지의 스토리텔링을 구상하고, 풀 3D 웹사이트로 만들기 위해 모델링 소스를 작업하며 직접 디자인을 하는 등 많은 노력이 필요 했습니다.</p>
-        <p>이 웹페이지는 여러번의 반전을 보여주는 컨셉으로 제작 하였으며, 2D 페이지 에서 3D 공간으로, 사무실 공간에서 외부 전경으로, 건물에서 지도로 점점 확장하는 모습을 담았습니다. </p>
-        <p>저는 프로젝트 PL로서 공통 부분을 맡아 개발하고 팀원들에게 공유하며 업무 배분과 디자이너의 공백을 채우기 위한 디자인 작업도 함께 진행 했습니다.</p>
-      </div>
-    `,
-  },
   GALAXY_S22: {
     ID: "s22-ultra",
+    CATEGORY: "fave",
     DATE: "2022.02",
     TITLE: "Galaxy S22 Ultra",
     SRC: "https://girgir.synology.me/global/galaxy/galaxy-s22-ultra/",
@@ -771,8 +819,243 @@ const projects: Record<string, Project> = {
       </div>
     `,
   },
+  GALAXY_Zflip3: {
+    ID: "flip3",
+    CATEGORY: "fave",
+    DATE: "2021.08",
+    TITLE: "Galaxy Z Flip3 Unpacked",
+    SRC: "#",
+    DESCRIPTION: `
+      <header class="siteHeader">
+        <h3>
+          <strong class="titItem">
+            <span class="emoji">💾</span> 프로젝트 :
+          </strong>
+          Galaxy Z Flip3 Unpacked
+        </h3>
+        <p>
+          <strong class="titItem">
+            <span class="emoji">⏱️</span> 작업 기간 :
+          </strong>
+          <time dateTime="2021-06">2021년 6월</time> ~
+          <time dateTime="2021-08">2021년 8월</time>
+        </p>
+        <p class="skill">
+          <strong class="titItem">
+            <span class="emoji">🛠️</span> 사용기술 :
+          </strong>
+          HTML, CSS, scss, Javascript, three.js, Gulp, scss
+        </p>
+      </header>
+      <div class="siteDesc">
+        <p>Galaxy Z Flip3 글로벌 페이지 개발, 삼성닷컴 80여개국 동시 언팩 프로젝트 참여</p>
+      </div>
+    `,
+  },
+  GALAXY_20211H: {
+    ID: "galaxy20211h",
+    CATEGORY: "fave",
+    DATE: "2021.06",
+    TITLE: "Samsung Galaxy Global 공식 페이지 운영 (2021 1H)",
+    SRC: "#",
+    DESCRIPTION: `
+      <header class="siteHeader">
+        <h3>
+          <strong class="titItem">
+            <span class="emoji">💾</span> 프로젝트 :
+          </strong>
+          Samsung Galaxy Global 공식 페이지 운영 (2021 1H)
+        </h3>
+        <p>
+          <strong class="titItem">
+            <span class="emoji">⏱️</span> 작업 기간 :
+          </strong>
+          <time dateTime="2021-01">2021년 1월</time> ~
+          <time dateTime="2021-06">2021년 6월</time>
+        </p>
+        <p class="skill">
+          <strong class="titItem">
+            <span class="emoji">🛠️</span> 사용기술 :
+          </strong>
+          HTML, CSS, scss, Javascript
+        </p>
+      </header>
+      <div class="siteDesc">
+        <p>Samsung Galaxy Global 공식 페이지 운영 및 유지보수 작업</p>
+      </div>
+    `,
+  },
+  GALAXY_S21: {
+    ID: "galaxyS21",
+    CATEGORY: "fave",
+    DATE: "2021.06",
+    TITLE: "Galaxy S21 Series Unpacked",
+    SRC: "#",
+    DESCRIPTION: `
+      <header class="siteHeader">
+        <h3>
+          <strong class="titItem">
+            <span class="emoji">💾</span> 프로젝트 :
+          </strong>
+          Galaxy S21 Series Unpacked
+        </h3>
+        <p>
+          <strong class="titItem">
+            <span class="emoji">⏱️</span> 작업 기간 :
+          </strong>
+          <time dateTime="2020-12">2020년 12월</time> ~
+          <time dateTime="2021-01">2021년 1월</time>
+        </p>
+        <p class="skill">
+          <strong class="titItem">
+            <span class="emoji">🛠️</span> 사용기술 :
+          </strong>
+          HTML, CSS, scss, Javascript, Gulp scss
+        </p>
+      </header>
+      <div class="siteDesc">
+        <p>Galaxy S21 Series 글로벌 페이지 개발, 삼성닷컴 80여개국 동시 언팩 프로젝트 참여</p>
+      </div>
+    `,
+  },
+  GALAXY_20202H: {
+    ID: "galaxy20202h",
+    CATEGORY: "fave",
+    DATE: "2020.12",
+    TITLE: "Samsung Galaxy Global 공식 페이지 운영 (2020 2H)",
+    SRC: "#",
+    DESCRIPTION: `
+      <header class="siteHeader">
+        <h3>
+          <strong class="titItem">
+            <span class="emoji">💾</span> 프로젝트 :
+          </strong>
+          Samsung Galaxy Global 공식 페이지 운영 (2020 2H)
+        </h3>
+        <p>
+          <strong class="titItem">
+            <span class="emoji">⏱️</span> 작업 기간 :
+          </strong>
+          <time dateTime="2020-09">2020년 9월</time> ~
+          <time dateTime="2020-12">2020년 12월</time>
+        </p>
+        <p class="skill">
+          <strong class="titItem">
+            <span class="emoji">🛠️</span> 사용기술 :
+          </strong>
+          HTML, CSS, scss, Javascript
+        </p>
+      </header>
+      <div class="siteDesc">
+        <p>Samsung Galaxy Global 공식 페이지 운영 및 유지보수 작업</p>
+      </div>
+    `,
+  },
+  GALAXY_Zfold2: {
+    ID: "galaxyZfold2",
+    CATEGORY: "fave",
+    DATE: "2020.09",
+    TITLE: "Galaxy Z Fold2 Unpacked",
+    SRC: "#",
+    DESCRIPTION: `
+      <header class="siteHeader">
+        <h3>
+          <strong class="titItem">
+            <span class="emoji">💾</span> 프로젝트 :
+          </strong>
+          Galaxy Z Fold2 Unpacked
+        </h3>
+        <p>
+          <strong class="titItem">
+            <span class="emoji">⏱️</span> 작업 기간 :
+          </strong>
+          <time dateTime="2020-08">2020년 8월</time> ~
+          <time dateTime="2020-09">2020년 9월</time>
+        </p>
+        <p class="skill">
+          <strong class="titItem">
+            <span class="emoji">🛠️</span> 사용기술 :
+          </strong>
+          HTML, CSS, scss, Javascript
+        </p>
+      </header>
+      <div class="siteDesc">
+        <p>Galaxy Z Fold2 글로벌 페이지 개발, 삼성닷컴 80여개국 동시 언팩 프로젝트 참여</p>
+      </div>
+    `,
+  },
+  GALAXY_note20: {
+    ID: "galaxyNote20",
+    CATEGORY: "fave",
+    DATE: "2020.08",
+    TITLE: "Galaxy Note20 Unpacked",
+    SRC: "#",
+    DESCRIPTION: `
+      <header class="siteHeader">
+        <h3>
+          <strong class="titItem">
+            <span class="emoji">💾</span> 프로젝트 :
+          </strong>
+          Galaxy Note20 Unpacked
+        </h3>
+        <p>
+          <strong class="titItem">
+            <span class="emoji">⏱️</span> 작업 기간 :
+          </strong>
+          <time dateTime="2020-06">2020년 6월</time> ~
+          <time dateTime="2020-08">2020년 8월</time>
+        </p>
+        <p class="skill">
+          <strong class="titItem">
+            <span class="emoji">🛠️</span> 사용기술 :
+          </strong>
+          HTML, CSS, scss, Javascript
+        </p>
+      </header>
+      <div class="siteDesc">
+        <p>Galaxy Note20 글로벌 페이지 개발, 삼성닷컴 80여개국 동시 언팩 프로젝트 참여</p>
+      </div>
+    `,
+  },
+  FAVE: {
+    ID: "fave",
+    CATEGORY: "fave",
+    DATE: "2022.06",
+    TITLE: "FAVE 3D 웹사이트",
+    SRC: "https://fave.kr/#",
+    DESCRIPTION: `
+      <header class="siteHeader">
+        <h3>
+          <strong class="titItem">
+            <span class="emoji">💾</span> 프로젝트 :
+          </strong>
+          fave 홈페이지 개발
+        </h3>
+        <p>
+          <strong class="titItem">
+            <span class="emoji">⏱️</span> 작업 기간 :
+          </strong>
+          <time dateTime="2022-03">2022년 3월</time> ~
+          <time dateTime="2022-06">2022년 6월</time>
+        </p>
+        <p class="skill">
+          <strong class="titItem">
+            <span class="emoji">🛠️</span> 사용기술 :
+          </strong>
+          HTML, CSS, scss, Javascript, Gulp, ejs, three.js
+        </p>
+      </header>
+      <div class="siteDesc">
+        <p>인터랙션을 전문적으로 연구하고 개발하는 웹에이전시 <strong>fave</strong> 홈페이지 입니다.</p>
+        <p>기획자, 디자이너 없이 순수 개발자들만 모여서 진행했던 프로젝트 입니다. 때문에 여러 레퍼런스를 모아 아이디어 회의를 하며 페이지의 스토리텔링을 구상하고, 풀 3D 웹사이트로 만들기 위해 모델링 소스를 작업하며 직접 디자인을 하는 등 많은 노력이 필요 했습니다.</p>
+        <p>이 웹페이지는 여러번의 반전을 보여주는 컨셉으로 제작 하였으며, 2D 페이지 에서 3D 공간으로, 사무실 공간에서 외부 전경으로, 건물에서 지도로 점점 확장하는 모습을 담았습니다. </p>
+        <p>저는 프로젝트 PL로서 공통 부분을 맡아 개발하고 팀원들에게 공유하며 업무 배분과 디자이너의 공백을 채우기 위한 디자인 작업도 함께 진행 했습니다.</p>
+      </div>
+    `,
+  },
   GOBLINS: {
     ID: "goblins",
+    CATEGORY: "fave",
     DATE: "2022.02",
     TITLE: "Raving Goblins",
     SRC: "https://girgir.synology.me/dev/RV/",
@@ -807,6 +1090,7 @@ const projects: Record<string, Project> = {
   },
   JANGSU: {
     ID: "jangsu",
+    CATEGORY: "fave",
     DATE: "2021.10",
     TITLE: "장수문화원 웹사이트",
     SRC: "https://jangsuculture.or.kr/",
@@ -837,203 +1121,12 @@ const projects: Record<string, Project> = {
       </div>
     `,
   },
-  GALAXY_Zflip3: {
-    ID: "flip3",
-    DATE: "2021.08",
-    TITLE: "Galaxy Z Flip3 Unpacked",
-    SRC: "#",
-    DESCRIPTION: `
-      <header class="siteHeader">
-        <h3>
-          <strong class="titItem">
-            <span class="emoji">💾</span> 프로젝트 :
-          </strong>
-          Galaxy Z Flip3 Unpacked
-        </h3>
-        <p>
-          <strong class="titItem">
-            <span class="emoji">⏱️</span> 작업 기간 :
-          </strong>
-          <time dateTime="2021-06">2021년 6월</time> ~
-          <time dateTime="2021-08">2021년 8월</time>
-        </p>
-        <p class="skill">
-          <strong class="titItem">
-            <span class="emoji">🛠️</span> 사용기술 :
-          </strong>
-          HTML, CSS, scss, Javascript, three.js, Gulp, scss
-        </p>
-      </header>
-      <div class="siteDesc">
-        <p>Galaxy Z Flip3 글로벌 페이지 개발, 삼성닷컴 80여개국 동시 언팩 프로젝트 참여</p>
-      </div>
-    `,
-  },
-  GALAXY_20211H: {
-    ID: "galaxy20211h",
-    DATE: "2021.06",
-    TITLE: "Samsung Galaxy Global 공식 페이지 운영 (2021 1H)",
-    SRC: "#",
-    DESCRIPTION: `
-      <header class="siteHeader">
-        <h3>
-          <strong class="titItem">
-            <span class="emoji">💾</span> 프로젝트 :
-          </strong>
-          Samsung Galaxy Global 공식 페이지 운영 (2021 1H)
-        </h3>
-        <p>
-          <strong class="titItem">
-            <span class="emoji">⏱️</span> 작업 기간 :
-          </strong>
-          <time dateTime="2021-01">2021년 1월</time> ~
-          <time dateTime="2021-06">2021년 6월</time>
-        </p>
-        <p class="skill">
-          <strong class="titItem">
-            <span class="emoji">🛠️</span> 사용기술 :
-          </strong>
-          HTML, CSS, scss, Javascript
-        </p>
-      </header>
-      <div class="siteDesc">
-        <p>Samsung Galaxy Global 공식 페이지 운영 및 유지보수 작업</p>
-      </div>
-    `,
-  },
-  GALAXY_S21: {
-    ID: "galaxyS21",
-    DATE: "2021.06",
-    TITLE: "Galaxy S21 Series Unpacked",
-    SRC: "#",
-    DESCRIPTION: `
-      <header class="siteHeader">
-        <h3>
-          <strong class="titItem">
-            <span class="emoji">💾</span> 프로젝트 :
-          </strong>
-          Galaxy S21 Series Unpacked
-        </h3>
-        <p>
-          <strong class="titItem">
-            <span class="emoji">⏱️</span> 작업 기간 :
-          </strong>
-          <time dateTime="2020-12">2020년 12월</time> ~
-          <time dateTime="2021-01">2021년 1월</time>
-        </p>
-        <p class="skill">
-          <strong class="titItem">
-            <span class="emoji">🛠️</span> 사용기술 :
-          </strong>
-          HTML, CSS, scss, Javascript, Gulp scss
-        </p>
-      </header>
-      <div class="siteDesc">
-        <p>Galaxy S21 Series 글로벌 페이지 개발, 삼성닷컴 80여개국 동시 언팩 프로젝트 참여</p>
-      </div>
-    `,
-  },
-  GALAXY_20202H: {
-    ID: "galaxy20202h",
-    DATE: "2020.12",
-    TITLE: "Samsung Galaxy Global 공식 페이지 운영 (2020 2H)",
-    SRC: "#",
-    DESCRIPTION: `
-      <header class="siteHeader">
-        <h3>
-          <strong class="titItem">
-            <span class="emoji">💾</span> 프로젝트 :
-          </strong>
-          Samsung Galaxy Global 공식 페이지 운영 (2020 2H)
-        </h3>
-        <p>
-          <strong class="titItem">
-            <span class="emoji">⏱️</span> 작업 기간 :
-          </strong>
-          <time dateTime="2020-09">2020년 9월</time> ~
-          <time dateTime="2020-12">2020년 12월</time>
-        </p>
-        <p class="skill">
-          <strong class="titItem">
-            <span class="emoji">🛠️</span> 사용기술 :
-          </strong>
-          HTML, CSS, scss, Javascript
-        </p>
-      </header>
-      <div class="siteDesc">
-        <p>Samsung Galaxy Global 공식 페이지 운영 및 유지보수 작업</p>
-      </div>
-    `,
-  },
-  GALAXY_Zfold2: {
-    ID: "galaxyZfold2",
-    DATE: "2020.09",
-    TITLE: "Galaxy Z Fold2 Unpacked",
-    SRC: "#",
-    DESCRIPTION: `
-      <header class="siteHeader">
-        <h3>
-          <strong class="titItem">
-            <span class="emoji">💾</span> 프로젝트 :
-          </strong>
-          Galaxy Z Fold2 Unpacked
-        </h3>
-        <p>
-          <strong class="titItem">
-            <span class="emoji">⏱️</span> 작업 기간 :
-          </strong>
-          <time dateTime="2020-08">2020년 8월</time> ~
-          <time dateTime="2020-09">2020년 9월</time>
-        </p>
-        <p class="skill">
-          <strong class="titItem">
-            <span class="emoji">🛠️</span> 사용기술 :
-          </strong>
-          HTML, CSS, scss, Javascript
-        </p>
-      </header>
-      <div class="siteDesc">
-        <p>Galaxy Z Fold2 글로벌 페이지 개발, 삼성닷컴 80여개국 동시 언팩 프로젝트 참여</p>
-      </div>
-    `,
-  },
-  GALAXY_note20: {
-    ID: "galaxyNote20",
-    DATE: "2020.08",
-    TITLE: "Galaxy Note20 Unpacked",
-    SRC: "#",
-    DESCRIPTION: `
-      <header class="siteHeader">
-        <h3>
-          <strong class="titItem">
-            <span class="emoji">💾</span> 프로젝트 :
-          </strong>
-          Galaxy Note20 Unpacked
-        </h3>
-        <p>
-          <strong class="titItem">
-            <span class="emoji">⏱️</span> 작업 기간 :
-          </strong>
-          <time dateTime="2020-06">2020년 6월</time> ~
-          <time dateTime="2020-08">2020년 8월</time>
-        </p>
-        <p class="skill">
-          <strong class="titItem">
-            <span class="emoji">🛠️</span> 사용기술 :
-          </strong>
-          HTML, CSS, scss, Javascript
-        </p>
-      </header>
-      <div class="siteDesc">
-        <p>Galaxy Note20 글로벌 페이지 개발, 삼성닷컴 80여개국 동시 언팩 프로젝트 참여</p>
-      </div>
-    `,
-  },
   ENUMNET: {
     ID: "enumnet",
+    CATEGORY: "early",
     DATE: "2020.01",
     TITLE: "이넘넷 홈페이지 리뉴얼",
-    SRC: "http://www.enumnet.com/",
+    SRC: "#",
     DESCRIPTION: `
       <header class="siteHeader">
         <h3>
@@ -1064,6 +1157,7 @@ const projects: Record<string, Project> = {
   },
   BROADCAST: {
     ID: "broadcast",
+    CATEGORY: "early",
     DATE: "2019.10",
     TITLE: "방통위 전자 심의 시스템",
     SRC: "https://girgir.notion.site/26bec283ac8680b4bbdbd8a47f948df6?source=copy_link/#",
@@ -1097,6 +1191,7 @@ const projects: Record<string, Project> = {
   },
   ENUMCUT: {
     ID: "enumcut",
+    CATEGORY: "early",
     DATE: "2019.07",
     TITLE: "이넘컷 홈페이지 리뉴얼",
     SRC: "#",
@@ -1130,6 +1225,7 @@ const projects: Record<string, Project> = {
   },
   LAWYER: {
     ID: "lawyer",
+    CATEGORY: "early",
     DATE: "2019.05",
     TITLE: "법률 사무소 웹 클라우드",
     SRC: "https://girgir.notion.site/26bec283ac86809f947ee336c6d9113c?source=copy_link/#",
@@ -1163,6 +1259,7 @@ const projects: Record<string, Project> = {
   },
   FLOWYLINE: {
     ID: "flowyline",
+    CATEGORY: "early",
     DATE: "2019.02",
     TITLE: "flowyline",
     SRC: "#",
@@ -1196,6 +1293,7 @@ const projects: Record<string, Project> = {
   },
   HOOK: {
     ID: "hook",
+    CATEGORY: "early",
     DATE: "2019.02",
     TITLE: "훅깬당",
     SRC: "#",
@@ -1230,9 +1328,10 @@ const projects: Record<string, Project> = {
   },
   BRANDIN: {
     ID: "brandin",
+    CATEGORY: "early",
     DATE: "2018.12",
     TITLE: "브랜딘",
-    SRC: "http://www.brand-in.kr/",
+    SRC: "http://www.brand-in.kr/#",
     DESCRIPTION: `
       <header class="siteHeader">
         <h3>
@@ -1262,6 +1361,7 @@ const projects: Record<string, Project> = {
   },
   NOAH: {
     ID: "noah",
+    CATEGORY: "early",
     DATE: "2018.12",
     TITLE: "노아베이커리",
     SRC: "#",
@@ -1294,6 +1394,7 @@ const projects: Record<string, Project> = {
   },
   BURNINGSUN: {
     ID: "burningsun",
+    CATEGORY: "early",
     DATE: "2018.05",
     TITLE: "클럽 버닝썬",
     SRC: "#",
@@ -1328,6 +1429,7 @@ const projects: Record<string, Project> = {
   },
   DCTOMENC: {
     ID: "dctomenc",
+    CATEGORY: "early",
     DATE: "2017.12",
     TITLE: "DCTOM E&C",
     SRC: "#",
@@ -1361,6 +1463,7 @@ const projects: Record<string, Project> = {
   },
   DCTOMTOUR: {
     ID: "dctomtour",
+    CATEGORY: "early",
     DATE: "2017.10",
     TITLE: "디씨톰 투어",
     SRC: "#",
@@ -1394,6 +1497,7 @@ const projects: Record<string, Project> = {
   },
   DCTOMENT: {
     ID: "dctoment",
+    CATEGORY: "early",
     DATE: "2017.09",
     TITLE: "DCTOM ENTERTAINMENT",
     SRC: "#",
@@ -1426,6 +1530,7 @@ const projects: Record<string, Project> = {
   },
   MARKTOURCAR: {
     ID: "marktourcar",
+    CATEGORY: "early",
     DATE: "2017.09",
     TITLE: "마크투어카",
     SRC: "#",
@@ -1459,6 +1564,7 @@ const projects: Record<string, Project> = {
   },
   EDU: {
     ID: "edu",
+    CATEGORY: "early",
     DATE: "2017.03",
     TITLE: "어린이 교육 학원 웹사이트",
     SRC: "#",

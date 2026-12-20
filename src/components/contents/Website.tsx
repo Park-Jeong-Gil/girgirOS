@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRecoilState } from "recoil";
 import { programStatus } from "../../store/useProgramStatus";
-import { projects } from "../../constants/projectData";
+import { projectCategories, projects } from "../../constants/projectData";
+import type { ProjectCategory } from "../../constants/projectData";
 import { getWebsiteThumbnail } from "../../utils/thumbnailHelper";
 import { getProjectDateText, sortedProjects } from "../../utils/projectHelper";
 
@@ -12,6 +13,12 @@ function Website({}: WebsiteProps) {
   const [activeProject, setActiveProject] = useState<string | null>(null);
   const [activeDescription, setActiveDescription] = useState<string>("");
   const [activeSrc, setActiveSrc] = useState<string>("");
+  // "보기" 드롭다운. 98 파일 대화상자의 "파일 형식"처럼 목록을 분류별로 걸러 본다.
+  const [category, setCategory] = useState<ProjectCategory | "all">("all");
+  const visibleProjects =
+    category === "all"
+      ? sortedProjects
+      : sortedProjects.filter((project) => project.CATEGORY === category);
   const descriptionRef = useRef<HTMLDivElement>(null);
   // 선택한 프로젝트의 모니터 썸네일
   const activeThumbnail = getWebsiteThumbnail(activeProject);
@@ -110,13 +117,30 @@ function Website({}: WebsiteProps) {
               새창으로 보기
             </a>
           </div>
+          <div className="filterRow">
+            <label htmlFor="websiteCategory">
+              보기(<span>V</span>):
+            </label>
+            <select
+              id="websiteCategory"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as ProjectCategory | "all")}
+            >
+              <option value="all">전체 ({sortedProjects.length})</option>
+              {projectCategories.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label} ({sortedProjects.filter((project) => project.CATEGORY === id).length})
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="listInner">
             <div className="listHeader">
               <span>Site Name</span>
               <span>Date</span>
             </div>
             <ul>
-              {sortedProjects.map((item) => {
+              {visibleProjects.map((item) => {
                 return (
                   <li className="websiteList" key={item.ID}>
                     <button

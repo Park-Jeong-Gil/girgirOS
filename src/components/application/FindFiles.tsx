@@ -1,6 +1,6 @@
 import { FormEvent, useMemo, useRef, useState } from "react";
 import type { Project } from "../../constants/projectData";
-import { getProjectDateText, sortedProjects } from "../../utils/projectHelper";
+import { getProjectDateText, getProjectYear, sortedProjects } from "../../utils/projectHelper";
 
 // 실제로 열 수 있는 사이트만 검색 대상으로 삼는다 (IE 즐겨찾기와 같은 기준)
 const searchable = sortedProjects.filter((project) => !project.SRC.endsWith("#"));
@@ -115,7 +115,7 @@ function FindFiles() {
                 <span className="resultIcon" aria-hidden="true"></span>
                 {project.TITLE}
               </span>
-              <span>C:\My Projects\{project.DATE.split(".")[0]}</span>
+              <span>C:\My Projects\{getProjectYear(project)}</span>
               <span>{getProjectDateText(project)}</span>
             </li>
           ))}

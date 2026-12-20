@@ -4,7 +4,7 @@ import MiddleMenu from "../toolBar/MiddleMenu";
 import AddressMenu from "../toolBar/AddressMenu";
 import { projects } from "../../constants/projectData";
 import type { Project } from "../../constants/projectData";
-import { sortedProjects } from "../../utils/projectHelper";
+import { getProjectYear, sortedProjects } from "../../utils/projectHelper";
 import zone from '../../assets/images/common/zone-internet-16x16.png'
 
 interface ExplorerProps {}
@@ -79,7 +79,7 @@ function Explorer({}: ExplorerProps) {
   }, [activeDescription]);
 
   const groupedProjects = sortedProjects.reduce((acc, project) => {
-    const year = project.DATE.split('.')[0]; 
+    const year = getProjectYear(project);
     if (!acc[year]) {
       acc[year] = [];
     }

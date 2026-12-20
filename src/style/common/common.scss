@@ -129,6 +129,17 @@ menu[role="tablist"] > li[aria-selected="true"] {
   > P + P {
     margin-top: vw(8);
   }
+
+  // 내용이 긴 항목은 소제목으로 맥락을 나눈다.
+  > h4 {
+    font-size: vw(17);
+    font-weight: 700;
+    margin-bottom: vw(4);
+  }
+
+  > * + h4 {
+    margin-top: vw(18);
+  }
 }
 
 #root {
