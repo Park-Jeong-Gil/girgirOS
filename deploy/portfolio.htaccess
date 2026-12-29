@@ -1,0 +1,6 @@
+# GirgirOS portfolio links only. Keep NAS services and static assets on their original host.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^(?:girgir\.synology\.me|www\.girgir\.dev)(?::(?:80|443))?$ [NC]
+    RewriteRule ^(index\.html|dev/Codegrapher\.pdf|(?:dev/(?:KG-Mobility|RV|(?:lotte-eastpole|ubora-cheonan)/zigbang)|global/galaxy/(?:galaxy-z-flip4|galaxy-s22-ultra))(?:/(?:index\.html)?)?)?$ https://girgir.dev/$1 [R=301,L]
+</IfModule>
