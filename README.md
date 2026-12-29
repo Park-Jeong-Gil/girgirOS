@@ -2,7 +2,7 @@
 
 <img src="src/assets/images/common/splashImage.png" alt="My Image" width="400" style="margin-bottom: 24px;">
 
-사이트 링크 : [@girgir.dev](http://girgir.synology.me/)
+[포트폴리오 바로 가기 · girgir.dev](https://girgir.dev/)
 
 - **💾 프로젝트**: Girgir OS
 - **⏱️ 작업 기간**: 2024년 7월 ~ 2024년 8월

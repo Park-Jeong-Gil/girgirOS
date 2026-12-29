@@ -514,7 +514,7 @@ const projects: Record<string, Project> = {
     CATEGORY: "fave",
     DATE: "2024.04",
     TITLE: "KG Mobility",
-    SRC: "https://girgir.synology.me/dev/KG-Mobility/",
+    SRC: "https://girgir.dev/dev/KG-Mobility/",
     DESCRIPTION: `
       <header class="siteHeader">
         <h3>          
@@ -591,7 +591,7 @@ const projects: Record<string, Project> = {
     CATEGORY: "fave",
     DATE: "2023.07",
     TITLE: "직방 모바일 모델하우스 (롯데캐슬 이스트폴)",
-    SRC: "https://girgir.synology.me/dev/lotte-eastpole/zigbang/",
+    SRC: "https://girgir.dev/dev/lotte-eastpole/zigbang/",
     DESCRIPTION: `
       <header class="siteHeader">
         <h3>
@@ -629,7 +629,7 @@ const projects: Record<string, Project> = {
     CATEGORY: "fave",
     DATE: "2023.04",
     TITLE: "직방 모바일 모델하우스 (천안 유보라)",
-    SRC: "https://girgir.synology.me/dev/ubora-cheonan/zigbang/",
+    SRC: "https://girgir.dev/dev/ubora-cheonan/zigbang/",
     DESCRIPTION: `
       <header class="siteHeader">
         <h3>
@@ -750,7 +750,7 @@ const projects: Record<string, Project> = {
     CATEGORY: "fave",
     DATE: "2022.08",
     TITLE: "Galaxy Z Flip4",
-    SRC: "https://girgir.synology.me/global/galaxy/galaxy-z-flip4/",
+    SRC: "https://girgir.dev/global/galaxy/galaxy-z-flip4/",
     DESCRIPTION: `
       <header class="siteHeader">
         <h3>
@@ -787,7 +787,7 @@ const projects: Record<string, Project> = {
     CATEGORY: "fave",
     DATE: "2022.02",
     TITLE: "Galaxy S22 Ultra",
-    SRC: "https://girgir.synology.me/global/galaxy/galaxy-s22-ultra/",
+    SRC: "https://girgir.dev/global/galaxy/galaxy-s22-ultra/",
     DESCRIPTION: `
       <header class="siteHeader">
         <h3>
@@ -1058,7 +1058,7 @@ const projects: Record<string, Project> = {
     CATEGORY: "fave",
     DATE: "2022.02",
     TITLE: "Raving Goblins",
-    SRC: "https://girgir.synology.me/dev/RV/",
+    SRC: "https://girgir.dev/dev/RV/",
     DESCRIPTION: `
       <header class="siteHeader">
         <h3>

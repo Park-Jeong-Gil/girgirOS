@@ -86,7 +86,8 @@ jobs:
         run: |
           JS=$(ls build/resources/js/ | grep -m1 '^GirgirOS-.*\.js$')
           for i in 1 2 3 4 5; do
-            if curl -fsS https://girgir.synology.me/ | grep -q "$JS"; then
+            if status=$(curl -fsS --connect-timeout 5 --max-time 15 -o "$RUNNER_TEMP/live.html" -w '%{http_code}' https://girgir.dev/) &&
+               [ "$status" = 200 ] && grep -Fq "$JS" "$RUNNER_TEMP/live.html"; then
               echo "새 빌드($JS) 확인 완료"; exit 0
             fi
             sleep 5
